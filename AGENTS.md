@@ -19,6 +19,7 @@
 | 2 | 单个文件重命名拆分名称与后缀 | 优化 | `splitPkFileName()` / `showPrompt()` 的 `renameKind === 'file'` 分支（约 21152 行） | 名称框 + 固定不可编辑的点 + 后缀框；重名与长度按拼接后的完整文件名校验；文件夹重命名、批量重命名保持上游逻辑 |
 | 3 | 文件夹右键菜单移除「清理空文件夹」 | 调整 | `UI.ctx` 构建处（约 16189 行） | 只删右键菜单项；工具栏 `#pk-prune` 按钮与 `Ctrl + Delete` 快捷键保留 |
 | 4 | 更新检测与安装源分离 | 调整 | `.user.js` / `.meta.js` 头部 `@updateURL`、`@downloadURL`；README 各语言安装按钮 | 自动更新（含 README 安装链接）全部指向本仓库 raw 地址，更新时安装本仓库产物；内置检查 `CONF.scriptUpdateManifestUrl` 仍读上游 `version.json`，仅用于提示「上游已发版、待合并」 |
+| 5 | 作者署名补充 | 调整 | `.user.js` / `.meta.js` 头部 `@author` | 在 `digbug82` 之后追加 `StarryskyLL`，保留上游作者署名，不动 `@namespace` |
 
 与以上功能配套的 i18n 键：`btn_clean_images`、`tip_clean_images`、`msg_clean_images_confirm`、`msg_clean_images_none`、`msg_clean_images_found`、`msg_clean_images_done`。
 

@@ -10,6 +10,7 @@
 // @namespace          https://github.com/digbug82/
 // @version            5.4.0
 // @author             digbug82
+// @author             StarryskyLL
 // @license            AGPL-3.0-or-later
 // @match              https://mypikpak.com/drive/*
 // @match              https://app.mypikpak.com/*
