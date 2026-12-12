@@ -1,0 +1,94 @@
+# AGENTS.md
+
+本仓库是 [digbug82/PikPak_Enhancement_Master](https://github.com/digbug82/PikPak_Enhancement_Master) 的个人 fork。
+维护原则只有三条：**以上游更新为主线 → 只追加自己需要的小功能 → 合并上游时同步 README 并重新登记个人增强**。
+
+- origin：`https://github.com/StarryskyLL/PikPak_Enhancement_Master.git`（自己的仓库）
+- upstream：`https://github.com/digbug82/PikPak_Enhancement_Master.git`（上游，已配置）
+- 主分支：`main`，跟踪 `origin/main`
+
+---
+
+## 1. 个人增强功能清单
+
+新增/修改个人功能后，**必须同时更新本节和 README「更新日志 > 个人增强说明」**，两处内容保持对应。
+
+| # | 功能 | 类型 | 实现位置 | 说明 |
+| --- | --- | --- | --- | --- |
+| 1 | 清理图片文件 | 新增 | `UI.btnCleanImages.onclick`（约 81995 行）；工具栏 `#pk-clean-images` | 从当前目录递归扫描所有子目录，按图片扩展名与文件类型识别图片，统计数量与总大小，确认后批量删除；遵循资源管理器保护名单，查重/透视/分享解析等虚拟视图下禁用 |
+| 2 | 单个文件重命名拆分名称与后缀 | 优化 | `splitPkFileName()` / `showPrompt()` 的 `renameKind === 'file'` 分支（约 21152 行） | 名称框 + 固定不可编辑的点 + 后缀框；重名与长度按拼接后的完整文件名校验；文件夹重命名、批量重命名保持上游逻辑 |
+| 3 | 文件夹右键菜单移除「清理空文件夹」 | 调整 | `UI.ctx` 构建处（约 16189 行） | 只删右键菜单项；工具栏 `#pk-prune` 按钮与 `Ctrl + Delete` 快捷键保留 |
+
+与以上功能配套的 i18n 键：`btn_clean_images`、`tip_clean_images`、`msg_clean_images_confirm`、`msg_clean_images_none`、`msg_clean_images_found`、`msg_clean_images_done`。
+
+## 2. 合并上游更新（核心流程）
+
+```powershell
+git fetch upstream
+git log --oneline HEAD..upstream/main      # 先看上游新增了什么
+git merge upstream/main                     # 或 git rebase upstream/main
+```
+
+冲突处理原则：
+
+1. 冲突时**以上游实现为准**，再把自己的小功能按上游新代码结构重做，不要为了省事保留旧实现。
+2. 上游删除/重构了个人功能依赖的函数（如 `coreRecursiveEngine`、`showPrompt`、`showDeleteConfirm`），必须适配新接口，不能回退上游改动。
+3. 合并完成后跑一遍第 4 节的校验清单。
+
+### 2.1 README.md 同步（硬性要求）
+
+合并上游后，README.md 按以下顺序处理：
+
+1. **先整份以上游 README.md 为基准更新**：上游新增或改写的章节、功能说明、FAQ、安装指南、更新日志条目一律完整保留，不得删减，也不要改写上游文案。
+2. 然后在「更新日志」顶部重新加入 `### 个人增强说明` 一节：说明本仓库是个人增强 fork、以合并上游为主、版本号跟随上游。
+3. 把个人功能按上游更新日志的格式（`* 新增**功能名**，说明`）写进 `#### 基于上游 Vx.y.z` 小标题下；上游发新版本时新增对应小标题，旧小标题保留。
+4. 在「致谢」末尾保留 `### 个人增强说明` 段落，交代 fork 来源、个人功能基于上游代码、版权归属上游作者与贡献者。
+5. 合并后核对：README 中不应出现只有上游才有、却被个人改动覆盖掉的内容。
+
+### 2.2 版本号
+
+- **版本号跟随上游**：不主动修改 `PikPak_Enhancement_Master.user.js` 的 `@version`、`version.json`、`PikPak_Enhancement_Master.meta.js`。
+- 上游发布新版本时，以上游数值为准；`.meta.js` 头部与 `.user.js` 头部保持一致。
+- 因为版本号不变，从本仓库安装的脚本不会自动提示更新，需要用户在脚本管理器里重新安装。
+
+### 2.3 i18n
+
+- 简体中文文案内置在 `.user.js`，其余 6 个语言文件在 `i18n/`（`en`、`ko`、`ja`、`id`、`ms`、`tc`）。
+- 新增或修改任何用户可见文案，必须 **6 个语言文件同步改**，不能只改中文或英文。
+- 每次改动 i18n 文件后，把 `i18n/manifest.json` 的 `version` 后缀递增（如 `5.4.0-i18n-002` → `5.4.0-i18n-003`），否则客户端不会重新拉取语言包。
+- 文案统一通过 `getStrings()` / `LC.xxx` 读取，禁止在界面代码里硬编码中文。
+
+## 3. 个人功能的实现约定
+
+- **单文件构建**：全部逻辑都在 `PikPak_Enhancement_Master.user.js`（约 8.6 万行），不拆分构建流程、不引入打包工具。
+- **就近插入**：新功能贴着同类既有代码写，复用上游工具函数（`showConfirm`、`showDeleteConfirm`、`coreRecursiveEngine`、`getStrings`、`fmtSize`、`formatI18nCount`、`captureManagerViewContext` 等），不要重复造轮子。
+- **命名沿用上游风格**：`btnXxx` / `msg_xxx` / `UI.btnXxx` / `showXxx`，个人新增的 DOM id 加 `pk-` 前缀。
+- **桌面与移动端一致**：新增按钮或菜单项要同时处理桌面工具栏、移动端底部操作栏与 `dispatchMobileContextButton` 清单，并在各模式的显隐列表里补齐（上游用小数组统一控制 `style.display`）。
+- **批量删除类功能必须遵守保护约定**：读取 `gmGet('pk_skip_bl_on_del', true)` 与 `S.blSet`，命中资源管理器名单的项跳过。
+- **不改变上游既有行为的默认值**：若确需改动，必须在个人增强说明中写明。
+
+## 4. 提交前校验
+
+```powershell
+node --check PikPak_Enhancement_Master.user.js   # 语法检查，必须 exit 0
+git status --short                              # 确认只改了预期文件
+git diff --stat                                 # 控制改动范围
+```
+
+- 改动了重命名、删除、扫描类逻辑时，至少验证：正常路径、空选择、重名/超长拦截、资源管理器保护名单生效、移动端菜单可用。
+- 改动了 i18n 时必须确认 6 个语言文件键一致；`i18n/manifest.json` 版本号已递增。
+- `.dsh/`、临时测试脚本、备份文件一律不要提交。
+
+## 5. 提交与推送
+
+- 提交信息格式：`本地功能：<简述>（基于 vX.Y.Z）` 或 `本地修改：<简述>（版本号跟随上游 vX.Y.Z）`。
+- 一次提交只做一件事；合并上游的提交与个人功能提交分开。
+- 推送：`git push origin main`。
+- **禁止** `git push --force` 到 `upstream`；不要把个人功能推到上游仓库；除非明确要求，也不要向上游提 PR。
+
+## 6. 明确不做的事
+
+- 不删除上游 README 的章节、不删减 i18n 语言、不移除致谢。
+- 不因个人功能改动上游 API 调用结构、缓存键或配置 schema；必须改时同步写迁移逻辑并在 README 登记。
+- 不在没有明确指示时升级版本号、重排文件结构或做大范围重构。
+- 不提交任何账号凭据、Token、私人链接或测试数据。
