@@ -324,6 +324,16 @@
 
 ## 更新日志
 
+### 个人增强说明
+
+> 本仓库为个人增强 fork（[StarryskyLL/PikPak_Enhancement_Master](https://github.com/StarryskyLL/PikPak_Enhancement_Master)）：**以合并上游更新为主**，仅在上游代码基础上追加少量自用功能；版本号、上游更新日志与致谢均与上游保持同步，不单独改号。
+
+#### 基于上游 V5.4.0
+
+* 新增 **清理图片文件**，在当前目录递归扫描全部子文件夹，识别图片文件后展示命中数量与总大小，确认后批量删除；遵循资源管理器保护名单，在查重、透视、分享解析等虚拟视图下自动禁用。
+* 优化 **单个文件重命名**，弹窗内将名称与后缀拆分为两个输入框，中间分隔点固定不可编辑，避免误删后缀；重名与长度校验按拼接后的完整文件名统一判断，文件夹重命名与批量重命名保持上游逻辑不变。
+* 调整 **文件夹右键菜单**，移除「清理空文件夹」入口，工具栏按钮与 `Ctrl + Delete` 快捷键保持可用。
+
 ### V5.4.0
 
 * 新增**目录去重合并**，支持预览、选择保留目录、分阶段整理，以及中断后恢复与核对。
@@ -594,3 +604,7 @@
 本项目在 UI 设计语言及部分网页端 API 调用逻辑上，深受 [PikPak File Manager v1.2.0](https://github.com/poihoii/PikPak_FileManager) (by 브랜뉴) 的启发，特此致敬。
 
 感谢 [@yebuwudong](https://github.com/yebuwudong) 在 [PR #9](https://github.com/digbug82/PikPak_Enhancement_Master/pull/9) 中提供的移动端布局与触控适配方案，为 V5.0.0 的移动端重构提供了重要参考。
+
+### 个人增强说明
+
+本仓库由上游 [digbug82/PikPak_Enhancement_Master](https://github.com/digbug82/PikPak_Enhancement_Master) fork 而来，个人追加功能仅基于上游开源代码实现，未改变上游既有功能的实现语义与授权方式；版权、致谢与许可仍归属上游作者及各位贡献者。个人功能清单与上游同步约定见上方「更新日志 > 个人增强说明」。
