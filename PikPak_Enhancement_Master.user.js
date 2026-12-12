@@ -2895,6 +2895,7 @@ unzip: `<svg viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000
 migrate: `<svg width="16" height="16" viewBox="0 0 1024 1024" fill="currentColor" style="transform: scale(1.1);"><path d="M212.224 495.530667l50.517333-17.898667 5.824-53.269333c15.466667-141.738667 135.68-252.096 281.557334-252.096 108.416 0 202.773333 60.949333 250.389333 150.613333h93.632c-53.269333-138.026667-187.2-235.946667-344.021333-235.946667-189.888 0-346.24 143.616-366.378667 328.170667C79.488 452.053333 4.821333 551.509333 4.821333 668.394667c0 148.394667 120.277333 268.672 268.650667 268.672h206.506667v-85.333334h-206.506667a183.317333 183.317333 0 0 1-183.317333-183.317333 183.445333 183.445333 0 0 1 122.069333-172.885333z"></path><path d="M811.946667 528.576l-46.933334-46.933333 60.330667-60.330667 192.64 192.618667H897.28v-0.021334H508.416v-85.333333H811.946667z m207.232 202.453333v85.333334H715.669333l46.933334 46.933333-60.330667 60.330667-192.618667-192.597334h509.525334z"></path></svg>`,
 exportM3U: `<svg width="16" height="16" viewBox="0 0 1024 1024" fill="currentColor"><path d="M889.8 616.6H134.2c-19 0-34.3-15.4-34.3-34.3s15.4-34.3 34.3-34.3h755.6c19 0 34.3 15.4 34.3 34.3s-15.3 34.3-34.3 34.3z m0-343.5H512c-19 0-34.3-15.4-34.3-34.3s15.4-34.3 34.3-34.3h377.8c19 0 34.3 15.4 34.3 34.3s-15.3 34.3-34.3 34.3zM134.2 410.5c-10.9 7.1-34.3-0.9-34.3-17.2V84.2c0-14.8 21.5-25.8 34.3-17.2 10.3 6.9 205.7 142.6 223.2 154.5 11.5 7.8 11.3 26.5 0 34.3-12.6 8.9-208.3 144.9-223.2 154.7z m0 480.8h755.6c19 0 34.3 15.4 34.3 34.3 0 19-15.4 34.3-34.3 34.3H134.2c-19 0-34.3-15.4-34.3-34.3s15.3-34.3 34.3-34.3z"></path></svg>`,
 prune: `<svg width="16" height="16" viewBox="0 0 1064 1024" fill="currentColor" version="1.1" xmlns="http://www.w3.org/2000/svg"><path d="M155.648 419.84H909.312l15.40096 369.90976a215.04 215.04 0 0 1-214.8352 224.01024H355.1232a215.04 215.04 0 0 1-214.8352-224.01024L155.648 419.84z m98.26304 102.4l-11.34592 271.81056A112.64 112.64 0 0 0 355.1232 911.36h354.7136a112.64 112.64 0 0 0 112.51712-117.30944l-11.30496-271.81056H253.91104z" /><path d="M358.4 184.32a174.08 174.08 0 0 1 348.16 0v30.72h133.12a174.08 174.08 0 0 1 174.08 174.08V450.56A71.68 71.68 0 0 1 942.08 522.24H122.88A71.68 71.68 0 0 1 51.2 450.56V389.12A174.08 174.08 0 0 1 225.28 215.04h133.12V184.32zM532.48 112.64a71.68 71.68 0 0 0-71.68 71.68v81.92c0 28.2624-22.9376 51.2-51.2 51.2H225.28A71.68 71.68 0 0 0 153.6 389.12v30.72h757.76V389.12a71.68 71.68 0 0 0-71.68-71.68H655.36c-28.2624 0-51.2-22.9376-51.2-51.2v-81.92A71.68 71.68 0 0 0 532.48 112.64zM442.90048 686.16192a51.2 51.2 0 0 1 48.5376 53.6576l-10.24 204.8a51.2 51.2 0 0 1-102.23616-5.07904l10.24-204.8a51.2 51.2 0 0 1 53.6576-48.57856z" /></svg>`,
+cleanImages: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="14" height="14" rx="2"></rect><circle cx="7" cy="7" r="1.2"></circle><path d="m3 13 3.5-3.5L10 13"></path><path d="m17.5 16.5 5 5"></path><path d="m22.5 16.5-5 5"></path></svg>`,
 blacklist: `<svg width="16" height="16" viewBox="0 0 1024 1024" fill="currentColor" version="1.1"><path d="M134.8 86.7H261c25.1 0 46.6 17.9 51.2 42.6l20.9 111.9c11.7 62.6 66.4 108 130.1 108h385.6c29.9 0 54.2 24.3 54.2 54.3v45.8c0 22.2 18 40.3 40.3 40.3s40.3-18 40.3-40.3v-45.8c0-74.3-60.5-134.8-134.8-134.8H463.3c-24.9 0-46.3-17.8-50.9-42.3l-20.9-111.9C379.7 51.8 324.9 6.2 261 6.2H134.8C60.5 6.2 0 66.7 0 141v633.6C0 847 58.9 905.9 131.3 905.9h279.4c22.2 0 40.3-18 40.3-40.3 0-22.2-18-40.3-40.3-40.3H131.3c-28 0-50.7-22.8-50.7-50.7V141c-0.1-29.9 24.3-54.3 54.2-54.3z" p-id="32404"></path><path d="M554.2 140.4h338.3c22.2 0 40.3-18 40.3-40.3 0-22.2-18-40.3-40.3-40.3H554.2c-22.2 0-40.3 18-40.3 40.3 0.1 22.3 18.1 40.3 40.3 40.3zM792.7 555.1c-127.6 0-231.4 103.8-231.4 231.4 0 127.6 103.8 231.3 231.4 231.3 127.6 0 231.3-103.8 231.3-231.3 0-127.6-103.8-231.4-231.3-231.4z m0 64.4c34.4 0 66.4 10.5 93 28.4L654.1 879.4c-17.9-26.6-28.4-58.6-28.4-93 0-92 74.9-166.9 167-166.9z m0 333.9c-34.4 0-66.4-10.5-93-28.4l231.5-231.5c17.9 26.6 28.4 58.6 28.4 93 0 92-74.9 166.9-166.9 166.9z" p-id="32405"></path></svg>`,
 invert: `<svg viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path d="M910.69 235.796H788.834V112.482c0-61.833-50.136-112.01-112.01-112.01H113.232C51.318 0.473 1.18 50.61 1.18 112.483v563.673c0 61.873 50.137 112.05 112.05 112.05h121.895v123.273c0 61.873 50.137 112.05 112.05 112.05H910.69c61.913 0 112.09-50.137 112.09-112.05V347.845c0-61.873-50.177-112.05-112.09-112.05zM235.126 347.845V712.9h-91.412c-37.14 0-67.23-30.13-67.23-67.23V143.006c0-37.1 30.09-67.23 67.23-67.23H646.38c37.061 0 67.151 30.13 67.151 67.23v92.79H347.175c-61.912 0-112.049 50.176-112.049 112.049zM844.25 533.937L598.016 780.091c-4.923 4.923-11.146 7.365-17.605 8.192-11.618 6.499-26.466 5.238-36.352-4.687L413.735 653.273c-12.012-12.013-12.012-31.469 0-43.481l14.455-14.454c12.012-12.012 31.468-12.012 43.48 0l97.595 97.634 217.088-217.009c11.934-12.012 31.39-12.012 43.402 0l14.533 14.494c11.855 12.012 11.855 31.468-0.04 43.48z" fill="currentColor"></path></svg>`,
 selectAll: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.22205 4.31694C9.56904 3.88727 10.1987 3.82025 10.6283 4.16724C11.0249 4.48755 11.1125 5.04866 10.8508 5.47103L10.778 5.57351L6.74006 10.5735C6.41823 10.972 5.85371 11.0583 5.43106 10.7927L5.32858 10.719L2.36653 8.2938C1.9392 7.94393 1.87641 7.31389 2.22629 6.88656C2.54925 6.4921 3.11093 6.40826 3.53154 6.67288L3.63353 6.74632L5.81603 8.53299L9.22205 4.31694ZM14 3.99999C13.448 3.99999 13 4.44771 13 4.99999C13 5.55227 13.448 5.99999 14 5.99999H21C21.552 5.99999 22 5.55227 22 4.99999C22 4.44771 21.552 3.99999 21 3.99999H14ZM14 8.99999C13.448 8.99999 13 9.44771 13 9.99999C13 10.5523 13.448 11 14 11H21C21.552 11 22 10.5523 22 9.99999C22 9.44771 21.552 8.99999 21 8.99999H14ZM14 14C13.448 14 13 14.4477 13 15C13 15.5523 13.448 16 14 16H21C21.552 16 22 15.5523 22 15C22 14.4477 21.552 14 21 14H14ZM13 20C13 19.4477 13.448 19 14 19H21C21.552 19 22 19.4477 22 20C22 20.5523 21.552 21 21 21H14C13.448 21 13 20.5523 13 20ZM10.6283 14.1672C10.1987 13.8202 9.56904 13.8873 9.22205 14.3169L5.81603 18.533L3.63353 16.7463L3.53154 16.6729C3.11093 16.4083 2.54925 16.4921 2.22629 16.8866C1.87641 17.3139 1.9392 17.9439 2.36653 18.2938L5.32858 20.719L5.43106 20.7927C5.85371 21.0583 6.41823 20.972 6.74006 20.5735L10.778 15.5735L10.8508 15.471C11.1125 15.0487 11.0249 14.4875 10.6283 14.1672Z" fill="currentColor"></path></svg>`,
@@ -8160,6 +8161,12 @@ zh: {
   "label_more": "更多",
   "btn_unzip": "批量解压",
   "tip_unzip": "批量解压 [Alt] + [U]",
+  "btn_clean_images": "清理图片文件",
+  "tip_clean_images": "递归清理当前目录及子文件夹中的图片文件",
+  "msg_clean_images_confirm": "是否扫描当前目录及所有子文件夹中的图片文件？",
+  "msg_clean_images_none": "未发现图片文件。",
+  "msg_clean_images_found": "共发现 {n} 个图片文件，总计 {size}。\n是否立即删除？",
+  "msg_clean_images_done": "已清理 {n} 个图片文件。",
   "btn_unzip_all": "全部解压",
   "btn_unzip_selected": "解压选中 {n} 项",
   "btn_understand_unzip": "理解并解压",
@@ -16076,6 +16083,7 @@ ${CONF.icons.blacklist} <span>${L.title_blacklist}</span>
 <button class="pk-btn" id="pk-rename" data-pk-tip="${L.tip_rename}">${CONF.icons.rename} <span>${L.btn_rename}</span></button>
 <button class="pk-btn" id="pk-bulkrename" data-pk-tip="${L.tip_bulkrename}">${CONF.icons.bulkrename} <span>${L.btn_bulkrename}</span></button>
 <button class="pk-btn" id="pk-prune" data-pk-tip="${L.tip_prune}">${CONF.icons.prune} <span>${L.btn_prune}</span></button>
+<button class="pk-btn" id="pk-clean-images" data-pk-tip="${L.tip_clean_images}">${CONF.icons.cleanImages} <span>${L.btn_clean_images}</span></button>
 <button class="pk-btn" id="pk-unzip" data-pk-tip="${L.tip_unzip}">${CONF.icons.unzip} <span>${L.btn_unzip}</span></button>
 <div id="pk-mobile-context-tail-actions" class="pk-mobile-context-actions pk-mobile-context-tail-actions" aria-label="${esc(L.btn_more || L.str_more || '')}">
 <button type="button" class="pk-mobile-context-action" id="pk-mobile-action-copy-name" data-pk-mobile-context-action="copy-name" data-pk-tip="${esc(L.ctx_copy_name || '')}" aria-label="${esc(L.ctx_copy_name || '')}">${ctxIcons.copyName}<span>${L.ctx_copy_name}</span></button>
@@ -16525,6 +16533,7 @@ btnRename: el.querySelector('#pk-rename'),
 btnBulkRename: el.querySelector('#pk-bulkrename'),
 btnPrune: el.querySelector('#pk-prune'),
 btnUnzip: el.querySelector('#pk-unzip'),
+btnCleanImages: el.querySelector('#pk-clean-images'),
 btnMigrate: el.querySelector('#pk-migrate'),
 btnVideoScreenshot: el.querySelector('#pk-video-screenshot'),
 btnMagnetArchiveCheck: el.querySelector('#pk-magnet-archive-check'),
@@ -19631,7 +19640,7 @@ return typeof shouldSuppressRefreshForVirtualResultPage === 'function' && should
 
 const MOBILE_BROWSE_ACTION_REFS = [
   'btnDel', 'btnDeselect', 'btnCopy', 'btnCut', 'btnRename',
-  'btnBulkRename', 'btnPrune', 'btnUnzip', 'btnCancelShare',
+  'btnBulkRename', 'btnPrune', 'btnCleanImages', 'btnUnzip', 'btnCancelShare',
   'btnRetryTask', 'btnCopyLinkOffline',
   'btnUpPause', 'btnUpStart', 'btnUpDel'
 ];
@@ -47071,7 +47080,7 @@ if (UI.chkAll) {
 UI.chkAll.checked = hasAll;
 UI.chkAll.indeterminate = hasSome;
 }
-[UI.btnDel, UI.btnRename, UI.btnBulkRename, UI.btnCut, UI.btnCopy, UI.btnPaste, UI.btnPrune, UI.btnUnzip, UI.btnNewFolder, UI.btnRefresh, UI.btnBlacklistManager, UI.btnMigrate, UI.btnMagnetArchiveCheck].forEach(b => {
+[UI.btnDel, UI.btnRename, UI.btnBulkRename, UI.btnCut, UI.btnCopy, UI.btnPaste, UI.btnPrune, UI.btnCleanImages, UI.btnUnzip, UI.btnNewFolder, UI.btnRefresh, UI.btnBlacklistManager, UI.btnMigrate, UI.btnMagnetArchiveCheck].forEach(b => {
 if (b) {
 b.disabled = true;
 b.style.display = 'none';
@@ -47381,6 +47390,14 @@ return m.includes('zip') || m.includes('rar') || m.includes('7z') || n.endsWith(
 };
 const hasArchive = selectedIds.some(id => isArchive(S.itemMap.get(id)));
 UI.btnUnzip.disabled = S.trashMode || !hasArchive;
+}
+
+if (UI.btnCleanImages) {
+const cleanCur = S.path[S.path.length - 1];
+const cleanIsRoot = S.path.length === 1;
+const isCleanImagesHidden = S.trashMode || S.shareMode || S.offlineMode || S.uploadMode || S.historyMode || S.isFlattened || S.dupMode || (S.analyzeMode && cleanCur && cleanCur.id === 'analyze_root') || (cleanCur && cleanCur.id === 'virtual_search_root') || (S.recentMode && cleanIsRoot) || (S.starredMode && cleanIsRoot);
+UI.btnCleanImages.style.display = isCleanImagesHidden ? 'none' : 'inline-flex';
+UI.btnCleanImages.disabled = isCleanImagesHidden || !!S.scanning || !!(S.movingIds && S.movingIds.size > 0);
 }
 syncRefreshButtonVisibility();
 syncMobileActionbarState();
@@ -70908,7 +70925,7 @@ mainHeader.style.display = '';
 if (mainHeader.dataset.pkInitialGridHd !== '1') mainHeader.style.visibility = '';
 }
 
-const stdBtns = [UI.btnNewFolder, UI.btnDel, UI.btnCopy, UI.btnCut, UI.btnPaste, UI.btnRename, UI.btnBulkRename, UI.btnPrune, UI.btnUnzip, UI.btnMigrate, UI.btnVideoScreenshot, UI.btnBlacklistManager];
+const stdBtns = [UI.btnNewFolder, UI.btnDel, UI.btnCopy, UI.btnCut, UI.btnPaste, UI.btnRename, UI.btnBulkRename, UI.btnPrune, UI.btnCleanImages, UI.btnUnzip, UI.btnMigrate, UI.btnVideoScreenshot, UI.btnBlacklistManager];
 const shareBtns = [UI.btnCancelShare, UI.btnShareExportLinks];
 const upBtns = [UI.btnUpPause, UI.btnUpStart, UI.btnUpDel, UI.btnUpClearAll];
 const upSep = document.getElementById('pk-up-sep');
@@ -71052,7 +71069,7 @@ if(UI.bottomGrp) UI.bottomGrp.style.display = 'none';
 else if (S.offlineMode) {
 UI.win.classList.remove('pk-mode-trash');
 
- [UI.btnNewFolder, UI.btnCopy, UI.btnCut, UI.btnPaste, UI.btnRename, UI.btnBulkRename, UI.btnPrune, UI.btnUnzip, UI.btnMigrate, UI.btnVideoScreenshot].forEach(b => { if(b) b.style.display = 'none'; });
+ [UI.btnNewFolder, UI.btnCopy, UI.btnCut, UI.btnPaste, UI.btnRename, UI.btnBulkRename, UI.btnPrune, UI.btnCleanImages, UI.btnUnzip, UI.btnMigrate, UI.btnVideoScreenshot].forEach(b => { if(b) b.style.display = 'none'; });
 
 [UI.btnDel, UI.btnRefresh, UI.btnBlacklistManager].forEach(b => { if(b) b.style.display = 'inline-flex'; });
 
@@ -78618,7 +78635,7 @@ if (UI.btnNavHome) UI.btnNavHome.classList.add('act');
 const upSep = document.getElementById('pk-up-sep');
 if(upSep) upSep.style.display = 'none';
 
-[UI.btnNewFolder, UI.btnDel, UI.btnCopy, UI.btnCut, UI.btnPaste, UI.btnRename, UI.btnBulkRename, UI.btnPrune, UI.btnUnzip, UI.btnMigrate, UI.btnVideoScreenshot, UI.btnRefresh, UI.btnBlacklistManager].forEach(b => { if(b) b.style.display = 'inline-flex'; });
+[UI.btnNewFolder, UI.btnDel, UI.btnCopy, UI.btnCut, UI.btnPaste, UI.btnRename, UI.btnBulkRename, UI.btnPrune, UI.btnCleanImages, UI.btnUnzip, UI.btnMigrate, UI.btnVideoScreenshot, UI.btnRefresh, UI.btnBlacklistManager].forEach(b => { if(b) b.style.display = 'inline-flex'; });
 if(UI.uploadWrap) UI.uploadWrap.style.display = 'inline-flex';
 if(UI.actionBar) UI.actionBar.style.display = 'flex';
 if(UI.win) UI.win.classList.remove('pk-link-bookmark-mode');
@@ -81937,6 +81954,140 @@ handleUnzip(targets);
 }
 };
 
+UI.btnCleanImages.onclick = async () => {
+const LC = getStrings();
+if (S.movingIds && S.movingIds.size > 0) { showAlert(LC.msg_op_blocked_moving); return; }
+if (S.scanning) return;
+const cleanCur = S.path[S.path.length - 1];
+const cleanIsHomeRoot = S.path.length <= 1;
+const cleanStartPathId = String((cleanCur && cleanCur.id) || 'root');
+const cleanStartPathDepth = S.path.length;
+const isCleanImagesBlocked = S.trashMode || S.shareMode || S.offlineMode || S.uploadMode || S.historyMode || S.isFlattened || S.dupMode || S.linkBookmarkMode || S.shareParseMode || (S.analyzeMode && cleanCur && cleanCur.id === 'analyze_root') || (cleanCur && cleanCur.id === 'virtual_search_root') || (S.recentMode && cleanIsHomeRoot) || (S.starredMode && cleanIsHomeRoot);
+if (isCleanImagesBlocked) { showAlert(LC.msg_bl_run_limit); return; }
+
+const cleanLineage = Array.isArray(S.path) ? S.path.slice(0, -1).map(p => ({ id: String((p && p.id) || ''), name: (p && p.name) || '' })) : [];
+const cleanRootName = (cleanCur && cleanCur.name) || LC.btn_nav_home || 'Root';
+const cleanViewContext = captureManagerViewContext();
+const cleanModeSnapshot = getVirtualResultModeSnapshot();
+
+if (!await showConfirm(LC.msg_clean_images_confirm)) return;
+
+S.scanViewContext = cleanViewContext;
+setLoad(true, false, DEFERRED_LOAD_MASK_DELAY);
+isGUISensitive = true;
+S.scanning = true;
+S.scanId = (S.scanId || 0) + 1;
+const myCleanScanId = S.scanId;
+if (S.scanAbortController) S.scanAbortController.abort();
+S.scanAbortController = new AbortController();
+const cleanSignal = S.scanAbortController.signal;
+
+UI.stopBtn.onclick = () => {
+S.scanning = false;
+if (S.scanAbortController) S.scanAbortController.abort();
+updateLoadTxt(LC.str_stopping);
+setLoad(false);
+isGUISensitive = false;
+scheduleBackgroundResume();
+};
+
+const cleanImageExts = new Set(['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'svg', 'tif', 'tiff', 'ico', 'heic', 'heif', 'raw', 'cr2', 'nef', 'arw', 'dng', 'orf', 'avif', 'psd', 'ai', 'eps', 'jfif', 'jpe']);
+const isCleanImageItem = (it) => {
+if (!it || !it.id || it.isHeader) return false;
+if (it.kind === 'drive#folder') return false;
+if (it.trashed) return false;
+return isImageLikeItem(it) || cleanImageExts.has(getItemExt(it));
+};
+const cleanSkipBl = gmGet('pk_skip_bl_on_del', true);
+const cleanBlSet = S.blSet instanceof Set ? S.blSet : null;
+const cleanProtectedIdSet = new Set();
+let cleanProtectedCount = 0;
+const isCleanProtectedName = (name) => {
+if (!cleanSkipBl || !cleanBlSet || cleanBlSet.size === 0) return false;
+const key = String(name || '').toLowerCase().trim();
+return !!key && cleanBlSet.has(key);
+};
+
+const cleanImagesFound = [];
+const cleanImageIdSet = new Set();
+updateLoadTxt(formatIndexProgress({}, { label: LC.str_scanning_dir }));
+try {
+await coreRecursiveEngine([{ id: cleanStartPathId, name: cleanRootName, lineage: cleanLineage, depth: 0, retryCount: 0 }], {
+signal: cleanSignal,
+preferFresh: true,
+onFile: (f) => {
+if (!isCleanImageItem(f)) return;
+const fid = String(f.id);
+if (isCleanProtectedName(f.name)) {
+if (cleanProtectedIdSet.has(fid)) return;
+cleanProtectedIdSet.add(fid);
+cleanProtectedCount++;
+return;
+}
+if (cleanImageIdSet.has(fid)) return;
+cleanImageIdSet.add(fid);
+cleanImagesFound.push(f);
+},
+onProgress: (st) => updateLoadTxt(formatIndexProgress(st, { label: LC.str_scanning_dir, hits: cleanImagesFound.length }))
+});
+
+if (cleanSignal.aborted || !S.scanning || myCleanScanId !== S.scanId || !isManagerViewContextCurrent(cleanViewContext)) return;
+
+updateLoadTxt(LC.str_analyzing);
+await sleep(50);
+setLoad(false);
+
+if (cleanImagesFound.length === 0) {
+if (cleanProtectedCount > 0) showToast(formatI18nCount(LC.msg_del_protected, { n: cleanProtectedCount }), 'warning');
+else showToast(LC.msg_clean_images_none, 'info');
+return;
+}
+
+let cleanTotalSize = 0;
+cleanImagesFound.forEach(it => { cleanTotalSize += parseInt(it.size || 0, 10) || 0; });
+const cleanFoundMsg = formatI18nCount(LC.msg_clean_images_found, { n: cleanImagesFound.length }).replace('{size}', fmtSize(cleanTotalSize));
+const cleanDelRes = await showDeleteConfirm(cleanFoundMsg);
+if (!cleanDelRes.confirm) return;
+
+const cleanDeleteResult = await executeBatchDelete(cleanImagesFound.map(it => String(it.id)), {
+silent: true,
+forceRefresh: false,
+hardDelete: cleanDelRes.hardDelete,
+explicitItems: cleanImagesFound,
+originPathId: cleanStartPathId,
+originPathDepth: cleanStartPathDepth,
+originRecentMode: cleanModeSnapshot.recentMode,
+originStarredMode: cleanModeSnapshot.starredMode,
+originModeSnapshot: cleanModeSnapshot,
+originViewContext: cleanViewContext
+});
+
+if (myCleanScanId === S.scanId && isManagerViewContextCurrent(cleanViewContext)) {
+if (cleanProtectedCount > 0) showToast(formatI18nCount(LC.msg_del_protected, { n: cleanProtectedCount }), 'warning');
+const cleanedCount = cleanDeleteResult && Array.isArray(cleanDeleteResult.deletedIds) ? cleanDeleteResult.deletedIds.length : 0;
+if (cleanedCount > 0) showToast(formatI18nCount(LC.msg_clean_images_done, { n: cleanedCount }));
+else if (cleanDeleteResult && cleanDeleteResult.success === false) showToast(LC.str_action_failed, 'error');
+}
+} catch (e) {
+if (e.name !== 'AbortError' && myCleanScanId === S.scanId && isManagerViewContextCurrent(cleanViewContext)) {
+setLoad(false);
+showAlert(`${LC.str_error}: ${formatCloudErrorMessage(e)}`);
+}
+} finally {
+if (myCleanScanId === S.scanId) {
+setLoad(false);
+S.scanning = false;
+S.scanAbortController = null;
+S.scanViewContext = null;
+}
+if (!S.scanning && (!S.movingIds || S.movingIds.size === 0)) {
+isGUISensitive = false;
+scheduleBackgroundResume();
+if (typeof updateStat === 'function') updateStat();
+}
+}
+};
+
 ctx.querySelector('#ctx-share').onclick = async () => {
 const ids = getContextMenuTargetIds();
 ctx.style.display = 'none';
@@ -82455,7 +82606,7 @@ navs.forEach(n => { if(n) n.classList.remove('act'); });
 resetManagerModeTransitionUI({ closeOverlays: false });
 syncManagerBaseModeWindowClasses();
 
-const stdBtns =[UI.btnNewFolder, UI.btnDel, UI.btnCopy, UI.btnCut, UI.btnPaste, UI.btnRename, UI.btnBulkRename, UI.btnPrune, UI.btnUnzip, UI.btnMigrate, UI.btnVideoScreenshot, UI.btnBlacklistManager];
+const stdBtns =[UI.btnNewFolder, UI.btnDel, UI.btnCopy, UI.btnCut, UI.btnPaste, UI.btnRename, UI.btnBulkRename, UI.btnPrune, UI.btnCleanImages, UI.btnUnzip, UI.btnMigrate, UI.btnVideoScreenshot, UI.btnBlacklistManager];
 const shareBtns =[UI.btnCancelShare, UI.btnShareExportLinks];
 const upBtns =[UI.btnUpPause, UI.btnUpStart, UI.btnUpDel, UI.btnUpClearAll];
 const upSep = el.querySelector('#pk-up-sep');
@@ -82567,7 +82718,7 @@ renderCrumb();
 else if (S.offlineMode) {
 if(UI.btnNavOffline) UI.btnNavOffline.classList.add('act');
 if (S.path[0]) S.path[0].name = L.title_offline;
- if(UI.bottomGrp) UI.bottomGrp.style.display = 'flex';[UI.btnNewFolder, UI.btnCopy, UI.btnCut, UI.btnPaste, UI.btnRename, UI.btnBulkRename, UI.btnPrune, UI.btnUnzip, UI.btnMigrate, UI.btnVideoScreenshot].forEach(b => { if(b) b.style.display = 'none'; });
+ if(UI.bottomGrp) UI.bottomGrp.style.display = 'flex';[UI.btnNewFolder, UI.btnCopy, UI.btnCut, UI.btnPaste, UI.btnRename, UI.btnBulkRename, UI.btnPrune, UI.btnCleanImages, UI.btnUnzip, UI.btnMigrate, UI.btnVideoScreenshot].forEach(b => { if(b) b.style.display = 'none'; });
 [UI.btnDel, UI.btnRefresh, UI.btnBlacklistManager].forEach(b => { if(b) b.style.display = 'inline-flex'; });
 shareBtns.forEach(b => { if(b) b.style.display = 'none'; });
 [UI.btnAria2, UI.btnDown].forEach(b => { if(b) b.style.display = 'none'; });
