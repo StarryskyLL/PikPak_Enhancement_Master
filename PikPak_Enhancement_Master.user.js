@@ -16189,7 +16189,6 @@ ${CONF.icons.invert}
 <div class="pk-ctx-item" id="ctx-cut">${ctxIcons.move} ${L.btn_cut}</div>
 <div class="pk-ctx-item" id="ctx-copy">${ctxIcons.copy} ${L.ctx_copy}</div>
 <div class="pk-ctx-item" id="ctx-rename">${ctxIcons.rename} ${L.ctx_rename}</div>
-<div class="pk-ctx-item" id="ctx-prune">${CONF.icons.prune} ${L.btn_prune}</div>
 <div class="pk-ctx-sep" id="sep-4"></div>
 
 
@@ -21150,6 +21149,13 @@ m.querySelector('#cfm_yes').click();
 });
 };
 
+function splitPkFileName(full) {
+const s = String(full == null ? '' : full);
+const i = s.lastIndexOf('.');
+if (i <= 0 || i >= s.length - 1) return { base: s, ext: '' };
+return { base: s.slice(0, i), ext: s.slice(i + 1) };
+}
+
 function showPrompt(msg, val = '', title = L.title_prompt, opt = {}) {
 return new Promise((resolve) => {
 const cleanTitle = esc(msg).replace(/[:：]$/, '');
@@ -21160,16 +21166,24 @@ const duplicateCheck = typeof opt.duplicateCheck === 'function'
 ? opt.duplicateCheck
 : (v) => S.items.some(item => item.name === v && item.name !== val);
 const renameKind = opt.renameKind || '';
+const isFileRename = renameKind === 'file';
 const expandableNameInput = !!(renameKind || opt.adaptiveNameInput);
+const fileParts = isFileRename ? splitPkFileName(val) : null;
+const nameFieldValue = isFileRename ? fileParts.base : val;
+const nameBoxHtml = expandableNameInput
+? `<textarea id="prm_input" rows="1" wrap="soft" spellcheck="false" style="display:block; width:100%; height:44px; min-height:44px; padding:10px 12px; border:2px solid var(--pk-bd); border-radius:8px; background:var(--pk-bg); color:var(--pk-fg); font-family:Arial,sans-serif; font-size:15px; font-weight:600; line-height:1.5; outline:none; resize:none; overflow-y:hidden; overflow-wrap:anywhere; box-sizing:border-box;">${esc(nameFieldValue)}</textarea>`
+: `<input type="text" id="prm_input" value="${esc(nameFieldValue)}"
+    style="width:100%; height:44px; padding:0 12px; border:2px solid var(--pk-bd); border-radius:8px; background:var(--pk-bg); color:var(--pk-fg); font-size:15px; font-weight:600; outline:none; transition:border-color 0.2s; box-sizing:border-box;">`;
+const nameFieldHtml = isFileRename
+? `<div style="display:flex; align-items:flex-start; min-width:0;"><div style="flex:1 1 auto; min-width:0;">${nameBoxHtml}</div><span style="flex:0 0 auto; height:44px; line-height:44px; padding:0 6px; color:var(--pk-fg); font-size:17px; font-weight:700; user-select:none;">.</span><input type="text" id="prm_ext" value="${esc(fileParts.ext)}" maxlength="32" spellcheck="false" autocomplete="off" style="flex:0 0 auto; width:84px; height:44px; padding:0 8px; border:2px solid var(--pk-bd); border-radius:8px; background:var(--pk-bg); color:var(--pk-fg); font-family:Arial,sans-serif; font-size:15px; font-weight:600; outline:none; box-sizing:border-box;"></div>`
+: nameBoxHtml;
 
 const m = showModal(`
 <h3 style="border:none; margin-bottom:24px; font-size:18px; font-weight:700; color:var(--pk-fg);">${cleanTitle}</h3>
 <div style="position:relative;">
-${expandableNameInput ? `<textarea id="prm_input" rows="1" wrap="soft" spellcheck="false" style="display:block; width:100%; height:44px; min-height:44px; padding:10px 12px; border:2px solid var(--pk-bd); border-radius:8px; background:var(--pk-bg); color:var(--pk-fg); font-family:Arial,sans-serif; font-size:15px; font-weight:600; line-height:1.5; outline:none; resize:none; overflow-y:hidden; overflow-wrap:anywhere; box-sizing:border-box;">${esc(val)}</textarea>` : `
-<input type="text" id="prm_input" value="${esc(val)}"
-    style="width:100%; height:44px; padding:0 12px; border:2px solid var(--pk-bd); border-radius:8px; background:var(--pk-bg); color:var(--pk-fg); font-size:15px; font-weight:600; outline:none; transition:border-color 0.2s; box-sizing:border-box;">`}
+${nameFieldHtml}
 <div style="position:absolute; top:0; transform:translateY(-50%); left:10px; background:var(--pk-bg); padding:0 5px; font-size:11px; color:var(--pk-pri); font-weight:bold; line-height:1;">${title}</div>
-${renameKind ? `<div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">${renameKind === 'file' ? `<button type="button" id="prm_select_name" class="pk-btn" style="min-height:36px; padding:0 10px;">${L.btn_select_name}</button>` : ''}<button type="button" id="prm_select_all" class="pk-btn" style="min-height:36px; padding:0 10px;">${L.btn_select_all}</button></div>` : ''}
+${renameKind ? `<div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">${isFileRename ? `<button type="button" id="prm_select_name" class="pk-btn" style="min-height:36px; padding:0 10px;">${L.btn_select_name}</button>` : `<button type="button" id="prm_select_all" class="pk-btn" style="min-height:36px; padding:0 10px;">${L.btn_select_all}</button>`}</div>` : ''}
 <div id="prm_err" class="pk-input-err-msg" style="color:#ff4d4f; font-size:12px; margin-top:8px; min-height:18px; visibility:hidden; font-weight:500;">${esc(duplicateText)}</div>
 </div>
 <div class="pk-modal-act" style="margin-top:15px; display:flex; justify-content:flex-end; gap:12px;">
@@ -21188,6 +21202,16 @@ if (closeBtn) Object.assign(closeBtn.style, { top: '26px', right: '26px' });
 const inp = m.querySelector('#prm_input');
 const err = m.querySelector('#prm_err');
 const okBtn = m.querySelector('#prm_ok');
+const extInp = m.querySelector('#prm_ext');
+const readFullName = () => {
+if (!isFileRename || !extInp) return inp.value.trim();
+const base = inp.value.replace(/[\r\n]+/g, ' ').trim();
+const ext = extInp.value.replace(/[\r\n]+/g, '').replace(/^\.+/, '').trim();
+if (!base) return '';
+if (!ext) return base;
+const cleanBase = base.replace(/\.+$/, '');
+return cleanBase ? `${cleanBase}.${ext}` : '';
+};
 const resizeRenameInput = () => {
 if (!expandableNameInput || !m.isConnected) return;
 inp.style.height = 'auto';
@@ -21212,7 +21236,7 @@ lastLimitTipAt = now;
 showPikPakFileNameLimitTip();
 };
 const validate = (notify = false) => {
-const v = inp.value.trim();
+const v = readFullName();
 const isEmpty = v === '';
 const isTooLong = !!(maxLen && v.length > maxLen);
 const isDup = !isTooLong && !!v && duplicateCheck(v);
@@ -21244,7 +21268,7 @@ inp.style.borderColor = 'var(--pk-pri)';
 
 inp.focus();
 if (renameKind) {
-inp.setSelectionRange(val.length, val.length);
+inp.setSelectionRange(inp.value.length, inp.value.length);
 }
 if (expandableNameInput) {
 inp.addEventListener('beforeinput', e => { if (e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph') e.preventDefault(); });
@@ -21257,6 +21281,7 @@ inp.select();
 const selectNameBtn = m.querySelector('#prm_select_name');
 if (selectNameBtn) selectNameBtn.onclick = () => {
 inp.focus();
+if (isFileRename) { inp.select(); return; }
 inp.setSelectionRange(0, inp.value.lastIndexOf('.') > 0 ? inp.value.lastIndexOf('.') : inp.value.length);
 };
 const selectAllBtn = m.querySelector('#prm_select_all');
@@ -21267,6 +21292,24 @@ if (expandableNameInput && /[\r\n]/.test(inp.value)) inp.value = inp.value.repla
 resizeRenameInput();
 validate(true);
 });
+if (extInp) {
+extInp.addEventListener('input', () => {
+const cleaned = extInp.value.replace(/[\r\n]+/g, '').replace(/^\.+/, '').trim();
+if (cleaned !== extInp.value) extInp.value = cleaned;
+validate(true);
+});
+extInp.onkeydown = (e) => {
+if (e.key === 'Enter') {
+e.preventDefault();
+if (!okBtn.disabled) okBtn.click();
+}
+if (e.key === 'Escape') {
+e.stopPropagation();
+closePrompt();
+resolve(null);
+}
+};
+}
 validate(false);
 
 inp.onkeydown = (e) => {
@@ -21283,7 +21326,8 @@ resolve(null);
 
 m.querySelector('#prm_cancel').onclick = () => { closePrompt(); resolve(null); };
 m.querySelector('#prm_ok').onclick = () => {
-const v = inp.value.trim();
+const v = readFullName();
+if (!v) { validate(true); return; }
 if (maxLen && v.length > maxLen) { validate(true); return; }
 closePrompt();
 resolve(v);
@@ -43668,7 +43712,6 @@ cpName: UI.ctx.querySelector('#ctx-copy-name'),
 cut: UI.ctx.querySelector('#ctx-cut'),
 copy: UI.ctx.querySelector('#ctx-copy'),
 rename: UI.ctx.querySelector('#ctx-rename'),
-prune: UI.ctx.querySelector('#ctx-prune'),
 addBl: UI.ctx.querySelector('#ctx-add-bl'),
 del: UI.ctx.querySelector('#ctx-del'),
 restore: UI.ctx.querySelector('#ctx-restore'),
@@ -44100,11 +44143,6 @@ if (S.trashMode) {
         }
 
         if(itms.copy) itms.copy.style.display = ctxHasProtectedItem ? 'none' : 'flex';
-
-        let hasFolder = false;
-        const selectedIds = ctxSelectedIds;
-        for (const id of selectedIds) { if (S.itemMap.get(id)?.kind === 'drive#folder') { hasFolder = true; break; } }
-        if(itms.prune && hasFolder) itms.prune.style.display = 'flex';
 
         if(seps[3]) seps[3].style.display = 'block';
     }
@@ -82510,7 +82548,6 @@ processBlacklistAction(action);
 };
 ctx.querySelector('#ctx-copy').onclick = () => { ctx.style.display = 'none'; dispatchMobileContextButton(UI.btnCopy); };
 ctx.querySelector('#ctx-cut').onclick = () => { ctx.style.display = 'none'; dispatchMobileContextButton(UI.btnCut); };
-ctx.querySelector('#ctx-prune').onclick = () => { ctx.style.display = 'none'; dispatchMobileContextButton(UI.btnPrune); };
 ctx.querySelector('#ctx-rename').onclick = () => {
 const targetCount = getContextMenuTargetIds().length;
 ctx.style.display = 'none';
