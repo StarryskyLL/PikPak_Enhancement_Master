@@ -18,6 +18,7 @@
 | 1 | 清理图片文件 | 新增 | `UI.btnCleanImages.onclick`（约 81995 行）；工具栏 `#pk-clean-images` | 从当前目录递归扫描所有子目录，按图片扩展名与文件类型识别图片，统计数量与总大小，确认后批量删除；遵循资源管理器保护名单，查重/透视/分享解析等虚拟视图下禁用 |
 | 2 | 单个文件重命名拆分名称与后缀 | 优化 | `splitPkFileName()` / `showPrompt()` 的 `renameKind === 'file'` 分支（约 21152 行） | 名称框 + 固定不可编辑的点 + 后缀框；重名与长度按拼接后的完整文件名校验；文件夹重命名、批量重命名保持上游逻辑 |
 | 3 | 文件夹右键菜单移除「清理空文件夹」 | 调整 | `UI.ctx` 构建处（约 16189 行） | 只删右键菜单项；工具栏 `#pk-prune` 按钮与 `Ctrl + Delete` 快捷键保留 |
+| 4 | 更新检测与安装源分离 | 调整 | `.user.js` / `.meta.js` 头部 `@updateURL`、`@downloadURL`；README 各语言安装按钮 | 自动更新（含 README 安装链接）全部指向本仓库 raw 地址，更新时安装本仓库产物；内置检查 `CONF.scriptUpdateManifestUrl` 仍读上游 `version.json`，仅用于提示「上游已发版、待合并」 |
 
 与以上功能配套的 i18n 键：`btn_clean_images`、`tip_clean_images`、`msg_clean_images_confirm`、`msg_clean_images_none`、`msg_clean_images_found`、`msg_clean_images_done`。
 
@@ -49,7 +50,9 @@ git merge upstream/main                     # 或 git rebase upstream/main
 
 - **版本号跟随上游**：不主动修改 `PikPak_Enhancement_Master.user.js` 的 `@version`、`version.json`、`PikPak_Enhancement_Master.meta.js`。
 - 上游发布新版本时，以上游数值为准；`.meta.js` 头部与 `.user.js` 头部保持一致。
-- 因为版本号不变，从本仓库安装的脚本不会自动提示更新，需要用户在脚本管理器里重新安装。
+- **更新源**：`.user.js` / `.meta.js` 头部的 `@updateURL`、`@downloadURL` 指向本仓库 raw 地址，README 各语言「立即安装」链接同样指向本仓库；自动更新只安装本仓库产物，永远不会被上游地址覆盖。
+- 内置检查 `CONF.scriptUpdateManifestUrl` 读的是**上游** `version.json`，作用仅是「上游已发版、提醒我合并」，不代表已装脚本能自动升到上游版本。
+- 因为版本号与上游一致，只有**合并上游并推送**后本仓库 meta 的版本号才变化，管理器届时才会判定有更新；个人功能提交不改版本号，因此不会触发自动更新。
 
 ### 2.3 i18n
 

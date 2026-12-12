@@ -8,7 +8,7 @@
 
 # PikPak 增强大师
 
-[![立即安装 / 更新最新版](https://img.shields.io/badge/立即安装%20/%20更新最新版-GitHub%20Latest-2EA44F?style=for-the-badge&logo=github&logoColor=white)](https://pem-stats.digbug82.workers.dev/pem/github.user.js)
+[![立即安装 / 更新最新版](https://img.shields.io/badge/立即安装%20/%20更新最新版-GitHub%20Latest-2EA44F?style=for-the-badge&logo=github&logoColor=white)](https://raw.githubusercontent.com/StarryskyLL/PikPak_Enhancement_Master/main/PikPak_Enhancement_Master.user.js)
 
 [![Version](https://img.shields.io/badge/dynamic/json?style=flat-square&label=Version&color=0067C0&query=%24.version&url=https%3A%2F%2Fraw.githubusercontent.com%2Fdigbug82%2FPikPak_Enhancement_Master%2Fmain%2Fversion.json)](https://github.com/digbug82/PikPak_Enhancement_Master/blob/main/PikPak_Enhancement_Master.user.js)
 [![License](https://img.shields.io/badge/License-AGPL--3.0--or--later-red?style=flat-square)](https://spdx.org/licenses/AGPL-3.0-or-later.html)
@@ -198,7 +198,7 @@
 ## 安装指南
 
 1. **安装脚本管理器**：推荐使用 [ScriptCat](https://scriptcat.org/)、[Violentmonkey](https://violentmonkey.github.io/get-it/) 或 [Tampermonkey](https://www.tampermonkey.net/)。
-2. **安装脚本**：点击 **[立即安装](https://pem-stats.digbug82.workers.dev/pem/github.user.js)**。
+2. **安装脚本**：点击 **[立即安装](https://raw.githubusercontent.com/StarryskyLL/PikPak_Enhancement_Master/main/PikPak_Enhancement_Master.user.js)**。
 3. **打开 PikPak 网页端**：访问 [PikPak](https://mypikpak.com/drive) 并登录账号。
 4. **启动增强大师**：
    * 普通模式下：登录后点击侧栏浮动的蓝色 **PikPak Logo 悬浮球** 进入。
@@ -333,6 +333,7 @@
 * 新增 **清理图片文件**，在当前目录递归扫描全部子文件夹，识别图片文件后展示命中数量与总大小，确认后批量删除；遵循资源管理器保护名单，在查重、透视、分享解析等虚拟视图下自动禁用。
 * 优化 **单个文件重命名**，弹窗内将名称与后缀拆分为两个输入框，中间分隔点固定不可编辑，避免误删后缀；重名与长度校验按拼接后的完整文件名统一判断，文件夹重命名与批量重命名保持上游逻辑不变。
 * 调整 **文件夹右键菜单**，移除「清理空文件夹」入口，工具栏按钮与 `Ctrl + Delete` 快捷键保持可用。
+* 调整 **脚本更新源**，自动更新的 `@updateURL` / `@downloadURL` 与 README 安装按钮统一指向本仓库，更新时安装本仓库产物；内置更新检查仍跟随上游版本号，在上游发布新版本时弹出提示，用于提醒同步合并上游。
 
 ### V5.4.0
 
