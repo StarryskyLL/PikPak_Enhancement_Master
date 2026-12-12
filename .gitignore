@@ -1,0 +1,19 @@
+# DeepSeek Harness 本地数据（会话记录 / 记忆），含本机路径与对话内容，禁止入库
+.dsh/
+
+# 操作系统杂项
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# 编辑器 / IDE 个人配置
+.vscode/
+.idea/
+
+# 临时文件与本地备份
+*.tmp
+*.bak
+*.orig
+*.rej
+*~
+*.log
