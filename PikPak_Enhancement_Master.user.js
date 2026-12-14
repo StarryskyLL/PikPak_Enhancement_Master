@@ -8,7 +8,7 @@
 // @name:id            PikPak Enhancement Master
 // @name:ms            PikPak Enhancement Master
 // @namespace          https://github.com/digbug82/
-// @version            5.4.0
+// @version            5.4.1
 // @author             digbug82
 // @author             StarryskyLL
 // @license            AGPL-3.0-or-later
@@ -15716,7 +15716,7 @@ if (e.cancelable) e.preventDefault();
 
 const mkLbl = (id, txt, shortTxt, tip) => {
 const tipAttr = tip ? ` data-pk-tip="${tip}"` : '';
-const checkedAttr = id === 'pk-chk-hash' ? ' checked' : '';
+const checkedAttr = ' checked';
 return `<label class="pk-dup-chk"${tipAttr}><input type="checkbox" id="${id}"${checkedAttr}> <span class="pk-txt-long">${txt}</span><span class="pk-txt-short">${shortTxt}</span></label>`;
 };
 
@@ -29740,8 +29740,8 @@ if (UI.searchHist) UI.searchHist.style.display = 'none';
 S.dupBuckets = dupBuckets;
 S.dupRawGroups = dupBuckets.all;
 
-if (UI.chkName) UI.chkName.checked = false;
-if (UI.chkSim) UI.chkSim.checked = false;
+if (UI.chkName) UI.chkName.checked = true;
+if (UI.chkSim) UI.chkSim.checked = true;
 if (UI.chkHash) UI.chkHash.checked = true;
 
 const applyDupSelection = () => {
