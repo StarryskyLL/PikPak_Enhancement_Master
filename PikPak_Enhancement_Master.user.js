@@ -7507,7 +7507,7 @@ return gcid || await calcXunleiGcid();
 };
 
 function getLang(){const u=gmGet('pk_lang','');if(u)return u;const n=navigator.language.toLowerCase();return (n==='zh'||n.startsWith('zh-cn')||n.startsWith('zh-sg'))?'zh':(n.startsWith('zh-tw')||n.startsWith('zh-hk')||n.startsWith('zh-mo'))?'tc':(n.startsWith('id')||n.startsWith('in'))?'id':n.startsWith('ms')?'ms':n.startsWith('ko')?'ko':n.startsWith('ja')?'ja':'en';}
-const I18N_CONF={defaultLang:'zh',remoteLangs:['tc','en','ko','ja','id','ms'],manifestUrl:'https://cdn.jsdelivr.net/gh/digbug82/PikPak_Enhancement_Master@main/i18n/manifest.json',baseUrl:'https://cdn.jsdelivr.net/gh/digbug82/PikPak_Enhancement_Master@main/i18n/',cachePrefix:'pk_i18n_',manifestKey:'pk_i18n_manifest',cacheTTL:7*24*60*60*1000,manifestTTL:24*60*60*1000,requiredKeys:['title','modal_settings_title','label_lang','msg_settings_saved','btn_nav_home']};
+const I18N_CONF={defaultLang:'zh',remoteLangs:['tc','en','ko','ja','id','ms'],manifestUrl:'https://raw.githubusercontent.com/StarryskyLL/PikPak_Enhancement_Master/main/i18n/manifest.json',baseUrl:'https://raw.githubusercontent.com/StarryskyLL/PikPak_Enhancement_Master/main/i18n/',cachePrefix:'pk_i18n_',manifestKey:'pk_i18n_manifest_v2',cacheTTL:7*24*60*60*1000,manifestTTL:24*60*60*1000,requiredKeys:['title','modal_settings_title','label_lang','msg_settings_saved','btn_nav_home']};
 const PK_MAGNET_COMPANION_DOWNLOAD_URL = 'https://github.com/digbug82/PikPak_Enhancement_Master/raw/refs/heads/main/PikPak_Magnet_Companion.zip';
 const PK_MAGNET_COMPANION_INSTALL_URL = 'https://github.com/digbug82/PikPak_Enhancement_Master/tree/main/PikPak_Magnet_Companion';
 const PK_MAGNET_COMPANION_TIP_KEY = 'pk_magnet_companion_tip_dismissed';
