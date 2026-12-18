@@ -1,5 +1,5 @@
 {
-  "version": "5.4.1-i18n-004",
+  "version": "5.4.1-i18n-003",
   "baseUrl": "https://raw.githubusercontent.com/StarryskyLL/PikPak_Enhancement_Master/main/i18n/",
   "files": {
     "tc": "tc.json",
