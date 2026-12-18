@@ -20,8 +20,9 @@
 | 3 | 文件夹右键菜单移除「清理空文件夹」 | 调整 | `UI.ctx` 构建处（约 16189 行） | 只删右键菜单项；工具栏 `#pk-prune` 按钮与 `Ctrl + Delete` 快捷键保留 |
 | 4 | 更新检测与安装源分离 | 调整 | `.user.js` / `.meta.js` 头部 `@updateURL`、`@downloadURL`；README 各语言安装按钮；`I18N_CONF` 与 `i18n/manifest.json` | 自动更新（含 README 安装链接）全部指向本仓库 raw 地址，更新时安装本仓库产物；内置检查 `CONF.scriptUpdateManifestUrl` 仍读上游 `version.json`，仅用于提示「上游已发版、待合并」；i18n 清单与语言包地址指向本仓库 raw，保证个人功能文案的翻译生效 |
 | 5 | 作者署名补充 | 调整 | `.user.js` / `.meta.js` 头部 `@author` | 在 `digbug82` 之后追加 `StarryskyLL`，保留上游作者署名，不动 `@namespace` |
+| 6 | 按视频数重排文件夹编号 | 新增 | `renumberFoldersByVideoCount()` / `showRenumberFoldersPreview()`（约 64140 行）；右键菜单 `#ctx-renumber-video` | 当前目录检测到重复数字编号前缀时，按文件夹内直接包含的视频数量降序重排并重新编号（并列按名称），无编号文件夹也参与；执行前预览确认，遵循正常文件夹上下文，移动端同一菜单可用 |
 
-与以上功能配套的 i18n 键：`btn_clean_images`、`tip_clean_images`、`msg_clean_images_confirm`、`msg_clean_images_none`、`msg_clean_images_found`、`msg_clean_images_done`。
+与以上功能配套的 i18n 键：`btn_clean_images`、`tip_clean_images`、`msg_clean_images_confirm`、`msg_clean_images_none`、`msg_clean_images_found`、`msg_clean_images_done`、`ctx_renumber_video`、`msg_renumber_scan`、`msg_renumber_none`、`msg_renumber_preview`、`msg_renumber_done`、`msg_renumber_need_load`、`lbl_renumber_video`。
 
 ## 2. 合并上游更新（核心流程）
 

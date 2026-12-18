@@ -7839,6 +7839,7 @@ zh: {
   "ctx_add_bl": "添加到资源管理器",
   "ctx_remove_bl": "从资源管理器移除",
   "ctx_rename": "重命名",
+  "ctx_renumber_video": "按视频数重排编号",
   "ctx_copy": "复制",
   "ctx_copy_name": "复制文件名",
   "ctx_copy_link": "复制链接",
@@ -8872,6 +8873,12 @@ zh: {
   "rn_stat": "匹配: {n} 项 | 有效变更: {m} 项",
   "rn_warn_confirm": "确定要重命名 {n} 个文件吗？",
   "msg_bulkrename_done": "已重命名 {n} 个项目。",
+  "msg_renumber_scan": "正在统计视频数量...",
+  "msg_renumber_none": "未检测到重复的编号前缀，无需重排。",
+  "msg_renumber_preview": "将按文件夹内直接包含的视频数量从多到少重排（数量相同则按名称），并重新编号为 001、002…，无编号的文件夹也会参与。共 {n} 个文件夹：",
+  "msg_renumber_done": "已重命名 {n} 个文件夹。",
+  "msg_renumber_need_load": "当前文件夹尚未加载完所有项目，请稍后再试。",
+  "lbl_renumber_video": "视频",
   "msg_rn_all_skipped": "❌ 所有项目均因重名被跳过，未执行任何操作。",
   "msg_rn_fail_count": "跳过已重名 {n} 个项目",
   "msg_prune_confirm": "是否开始搜索当前列表中的空文件夹？",
@@ -16190,6 +16197,7 @@ ${CONF.icons.invert}
 <div class="pk-ctx-item" id="ctx-cut">${ctxIcons.move} ${L.btn_cut}</div>
 <div class="pk-ctx-item" id="ctx-copy">${ctxIcons.copy} ${L.ctx_copy}</div>
 <div class="pk-ctx-item" id="ctx-rename">${ctxIcons.rename} ${L.ctx_rename}</div>
+<div class="pk-ctx-item" id="ctx-renumber-video" style="display:none;">${ctxIcons.rename} ${L.ctx_renumber_video}</div>
 <div class="pk-ctx-sep" id="sep-4"></div>
 
 
@@ -43709,6 +43717,7 @@ cpName: UI.ctx.querySelector('#ctx-copy-name'),
 cut: UI.ctx.querySelector('#ctx-cut'),
 copy: UI.ctx.querySelector('#ctx-copy'),
 rename: UI.ctx.querySelector('#ctx-rename'),
+renumberVideo: UI.ctx.querySelector('#ctx-renumber-video'),
 addBl: UI.ctx.querySelector('#ctx-add-bl'),
 del: UI.ctx.querySelector('#ctx-del'),
 restore: UI.ctx.querySelector('#ctx-restore'),
@@ -44112,6 +44121,11 @@ if (S.trashMode) {
     const isSearchRoot = S.path.length > 0 && S.path[S.path.length - 1].id === 'virtual_search_root';
     const canLocateUpload = S.uploadMode && d.status === 'DONE' && d.file_id;
     const selectedCount = ctxSelectedCount;
+
+    if (itms.renumberVideo) {
+        const canRenumberFolders = !S.trashMode && !S.historyMode && !S.uploadMode && !S.offlineMode && !S.shareMode && !S.dupMode && !S.analyzeMode && !S.isFlattened && !isSearchRoot && d.kind === 'drive#folder' && !isSystemItem(d) && !ctxHasProtectedItem;
+        itms.renumberVideo.style.display = canRenumberFolders ? 'flex' : 'none';
+    }
 
     if((S.starredMode || S.recentMode || S.historyMode || isSearchRoot || S.dupMode || S.isFlattened || S.analyzeMode || canLocateUpload) && selectedCount === 1) {
         itms.locate.style.display = 'flex';
@@ -64121,6 +64135,140 @@ if (S.analyzeMap && S.analyzeMap.has(id)) Object.assign(S.analyzeMap.get(id), pa
 return item;
 }
 
+function parsePkFolderNumberPrefix(name) {
+const raw = String(name || '');
+const m = raw.match(/^\s*(\d{1,3})(?:[\s._-]+)(.+?)\s*$/);
+if (!m) return { hasPrefix: false, num: 0, rest: raw.trim() };
+const rest = m[2].trim();
+if (!rest) return { hasPrefix: false, num: 0, rest: raw.trim() };
+return { hasPrefix: true, num: parseInt(m[1], 10) || 0, rest };
+}
+
+function showRenumberFoldersPreview(rows) {
+const L = getStrings();
+return new Promise((resolve) => {
+const m = showModal(`
+<h3 style="border:none; margin:0 0 12px; font-size:18px; font-weight:700; color:var(--pk-fg);">${esc(L.ctx_renumber_video)}</h3>
+<div style="margin-bottom:12px; line-height:1.6; font-size:13px; color:var(--pk-fg);">${esc(formatI18nCount(L.msg_renumber_preview, { n: rows.length }))}</div>
+<div style="max-height:52vh; overflow:auto; border:1px solid var(--pk-bd); border-radius:8px; background:var(--pk-bg); overscroll-behavior:contain;">
+${rows.map(r => `<div style="display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:8px; align-items:center; padding:7px 10px; font-size:12px; border-bottom:1px dashed var(--pk-bd);">
+<span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${esc(r.oldName)}">${esc(r.oldName)}</span>
+<span style="white-space:nowrap; color:var(--pk-icon-c, #888);">${esc(L.lbl_renumber_video)} ${r.count}</span>
+<span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--pk-pri); font-weight:600;" title="${esc(r.newName)}">→ ${esc(r.newName)}</span>
+</div>`).join('')}
+</div>
+<div class="pk-modal-act" style="display:flex; justify-content:flex-end; gap:12px; align-items:center;">
+<button type="button" class="pk-btn" id="rnv_cancel" style="min-height:40px;">${esc(L.btn_no)}</button>
+<button type="button" class="pk-btn pri" id="rnv_apply" style="min-height:40px;">${esc(L.btn_yes)}</button>
+</div>
+`, { mobileType: 'large' });
+const modalBox = m.querySelector('.pk-modal');
+if (modalBox) Object.assign(modalBox.style, { width: '560px', maxWidth: '94vw', height: 'auto', minHeight: 'auto', padding: '26px' });
+const done = (ok) => { m.remove(); resolve(ok); };
+m.querySelector('#rnv_cancel').onclick = () => done(false);
+m.querySelector('#rnv_apply').onclick = () => done(true);
+const closeBtn = m.querySelector('.pk-modal-close');
+if (closeBtn) closeBtn.addEventListener('click', () => resolve(false));
+});
+}
+
+async function renumberFoldersByVideoCount() {
+const L = getStrings();
+if (!isNormalHomeFolderContext()) return;
+if (S.pagingLoading) { showToast(L.msg_renumber_need_load, 'info'); return; }
+const folders = (Array.isArray(S.items) ? S.items : []).filter(it => it && !it.isHeader && it.kind === 'drive#folder' && !isSystemItem(it));
+if (!folders.length) { showToast(L.msg_renumber_none, 'info'); return; }
+
+const entries = folders.map(item => {
+const parsed = parsePkFolderNumberPrefix(item.name);
+return { item, oldName: String(item.name || ''), base: parsed.rest, hasPrefix: parsed.hasPrefix, prefixNum: parsed.num };
+});
+const prefixCounts = new Map();
+entries.forEach(e => { if (e.hasPrefix) prefixCounts.set(e.prefixNum, (prefixCounts.get(e.prefixNum) || 0) + 1); });
+if (!Array.from(prefixCounts.values()).some(n => n > 1)) {
+showToast(L.msg_renumber_none, 'info');
+return;
+}
+
+const counts = new Map();
+const progressTask = typeof FloatBarManager !== 'undefined' ? FloatBarManager.create(L.msg_renumber_scan) : null;
+try {
+await coreRecursiveEngine(folders.map(f => ({ ...f, lineage: [], retryCount: 0 })), {
+onFile: () => {},
+onFolder: (folder, filesInFolder, nextSubFolders) => {
+const directVideos = (filesInFolder || []).reduce((n, file) => n + (file && file.kind !== 'drive#folder' && isVideoLikeItem(file) ? 1 : 0), 0);
+counts.set(String(folder.id), directVideos);
+nextSubFolders.length = 0;
+},
+onProgress: (st) => {
+if (progressTask) progressTask.update(`${L.msg_renumber_scan} ${Math.min(st.folders || 0, folders.length)}/${folders.length}`);
+}
+});
+} catch (e) {
+showAlert(`${L.str_error}: ${formatCloudErrorMessage(e)}`);
+return;
+} finally {
+if (progressTask) progressTask.destroy();
+}
+
+entries.forEach(e => { e.count = counts.get(String(e.item.id)) || 0; });
+const sortLocale = ({ zh: 'zh-CN', tc: 'zh-TW', ja: 'ja', ko: 'ko', en: 'en', id: 'id', ms: 'ms' })[getLang()] || undefined;
+const collator = new Intl.Collator(sortLocale, { numeric: true, sensitivity: 'base' });
+entries.sort((a, b) => (b.count - a.count)
+|| collator.compare(a.base, b.base)
+|| collator.compare(a.oldName, b.oldName)
+|| String(a.item.id).localeCompare(String(b.item.id)));
+
+const width = Math.max(3, String(entries.length).length);
+const rows = entries.map((e, index) => ({
+item: e.item,
+oldName: e.oldName,
+count: e.count,
+newName: `${String(index + 1).padStart(width, '0')} ${e.base}`
+}));
+if (rows.some(r => isPikPakFileNameTooLong(r.newName))) {
+showPikPakFileNameLimitTip();
+return;
+}
+
+const confirmed = await showRenumberFoldersPreview(rows);
+if (!confirmed) return;
+
+const fallbackParentId = isNormalHomeFolderContext() ? (S.path[S.path.length - 1]?.id || '') : '';
+const parentResolution = await resolveRealMutationParentMap(rows.map(r => r.item), fallbackParentId);
+rows.forEach(r => {
+const parentId = parentResolution.parentByItemId.get(String(r.item.id));
+if (parentId !== undefined) r.item.parent_id = parentId;
+});
+const mutation = beginFolderMutation(Array.from(parentResolution.parentIds), 'rename');
+const renameTask = typeof FloatBarManager !== 'undefined' ? FloatBarManager.create(L.str_renaming) : null;
+let success = 0;
+let failure = null;
+try {
+for (let i = 0; i < rows.length; i++) {
+const row = rows[i];
+if (row.oldName === row.newName) continue;
+await apiAction(`/${row.item.id}`, { name: row.newName });
+const nowIso = new Date(getServerNow()).toISOString();
+patchStage01RenameRuntimeState(row.item, row.item.id, row.newName, nowIso);
+success++;
+if (renameTask) renameTask.update(`${L.str_renaming} ${i + 1}/${rows.length}`);
+}
+} catch (e) {
+failure = e;
+} finally {
+const pending = finishFolderMutation(mutation, { success: !failure, revalidate: !!failure });
+pending.forEach(folderId => scheduleRealFolderRevalidation(folderId, 300));
+if (renameTask) renameTask.destroy();
+}
+refresh();
+if (failure) {
+showAlert(`${L.str_error}: ${formatCloudErrorMessage(failure)}`);
+return;
+}
+showToast(formatI18nCount(L.msg_renumber_done, { n: success }));
+}
+
 UI.btnRename.onclick = async () => {
 const operationIds = getOperationTargetIds();
 if (operationIds.length !== 1) return;
@@ -82553,6 +82701,10 @@ dispatchMobileContextButton(UI.btnBulkRename);
 } else {
 dispatchMobileContextButton(UI.btnRename);
 }
+};
+ctx.querySelector('#ctx-renumber-video').onclick = () => {
+ctx.style.display = 'none';
+renumberFoldersByVideoCount();
 };
 const ctxDel = ctx.querySelector('#ctx-del');
 ctxDel.onclick = () => { ctx.style.display = 'none'; dispatchMobileContextButton(UI.btnDel); };
