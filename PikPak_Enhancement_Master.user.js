@@ -21184,7 +21184,7 @@ const m = showModal(`
 <div style="position:relative;">
 ${nameFieldHtml}
 <div style="position:absolute; top:0; transform:translateY(-50%); left:10px; background:var(--pk-bg); padding:0 5px; font-size:11px; color:var(--pk-pri); font-weight:bold; line-height:1;">${title}</div>
-${renameKind ? `<div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">${isFileRename ? `<button type="button" id="prm_select_name" class="pk-btn" style="min-height:36px; padding:0 10px;">${L.btn_select_name}</button>` : `<button type="button" id="prm_select_all" class="pk-btn" style="min-height:36px; padding:0 10px;">${L.btn_select_all}</button>`}</div>` : ''}
+${renameKind && !isFileRename ? `<div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;"><button type="button" id="prm_select_all" class="pk-btn" style="min-height:36px; padding:0 10px;">${L.btn_select_all}</button></div>` : ''}
 <div id="prm_err" class="pk-input-err-msg" style="color:#ff4d4f; font-size:12px; margin-top:8px; min-height:18px; visibility:hidden; font-weight:500;">${esc(duplicateText)}</div>
 </div>
 <div class="pk-modal-act" style="margin-top:15px; display:flex; justify-content:flex-end; gap:12px;">
@@ -21268,7 +21268,9 @@ inp.style.borderColor = 'var(--pk-pri)';
 };
 
 inp.focus();
-if (renameKind) {
+if (isFileRename) {
+inp.select();
+} else if (renameKind) {
 inp.setSelectionRange(inp.value.length, inp.value.length);
 }
 if (expandableNameInput) {
@@ -21279,12 +21281,6 @@ inp.setSelectionRange(0, val.lastIndexOf('.'));
 inp.select();
 }
 
-const selectNameBtn = m.querySelector('#prm_select_name');
-if (selectNameBtn) selectNameBtn.onclick = () => {
-inp.focus();
-if (isFileRename) { inp.select(); return; }
-inp.setSelectionRange(0, inp.value.lastIndexOf('.') > 0 ? inp.value.lastIndexOf('.') : inp.value.length);
-};
 const selectAllBtn = m.querySelector('#prm_select_all');
 if (selectAllBtn) selectAllBtn.onclick = () => { inp.focus(); inp.select(); };
 
