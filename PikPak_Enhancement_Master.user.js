@@ -21176,7 +21176,7 @@ const nameBoxHtml = expandableNameInput
 : `<input type="text" id="prm_input" value="${esc(nameFieldValue)}"
     style="width:100%; height:44px; padding:0 12px; border:2px solid var(--pk-bd); border-radius:8px; background:var(--pk-bg); color:var(--pk-fg); font-size:15px; font-weight:600; outline:none; transition:border-color 0.2s; box-sizing:border-box;">`;
 const nameFieldHtml = isFileRename
-? `<div style="display:flex; align-items:flex-start; min-width:0;"><div style="flex:1 1 auto; min-width:0;">${nameBoxHtml}</div><span style="flex:0 0 auto; height:44px; line-height:44px; padding:0 6px; color:var(--pk-fg); font-size:17px; font-weight:700; user-select:none;">.</span><input type="text" id="prm_ext" value="${esc(fileParts.ext)}" maxlength="32" spellcheck="false" autocomplete="off" style="flex:0 0 auto; width:84px; height:44px; padding:0 8px; border:2px solid var(--pk-bd); border-radius:8px; background:var(--pk-bg); color:var(--pk-fg); font-family:Arial,sans-serif; font-size:15px; font-weight:600; outline:none; box-sizing:border-box;"></div>`
+? `<div style="min-width:0;">${nameBoxHtml}<div style="display:flex; justify-content:flex-end; align-items:center; gap:2px; margin-top:8px; min-width:0;"><span aria-hidden="true" style="flex:0 0 auto; height:44px; line-height:44px; padding-left:6px; color:var(--pk-fg); font-size:17px; font-weight:700; user-select:none; -webkit-user-select:none;">.</span><input type="text" id="prm_ext" value="${esc(fileParts.ext)}" maxlength="32" spellcheck="false" autocomplete="off" style="flex:0 0 auto; width:84px; height:44px; padding:0 8px; border:2px solid var(--pk-bd); border-radius:8px; background:var(--pk-bg); color:var(--pk-fg); font-family:Arial,sans-serif; font-size:15px; font-weight:600; outline:none; box-sizing:border-box;"></div></div>`
 : nameBoxHtml;
 
 const m = showModal(`
@@ -21184,7 +21184,6 @@ const m = showModal(`
 <div style="position:relative;">
 ${nameFieldHtml}
 <div style="position:absolute; top:0; transform:translateY(-50%); left:10px; background:var(--pk-bg); padding:0 5px; font-size:11px; color:var(--pk-pri); font-weight:bold; line-height:1;">${title}</div>
-${renameKind && !isFileRename ? `<div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;"><button type="button" id="prm_select_all" class="pk-btn" style="min-height:36px; padding:0 10px;">${L.btn_select_all}</button></div>` : ''}
 <div id="prm_err" class="pk-input-err-msg" style="color:#ff4d4f; font-size:12px; margin-top:8px; min-height:18px; visibility:hidden; font-weight:500;">${esc(duplicateText)}</div>
 </div>
 <div class="pk-modal-act" style="margin-top:15px; display:flex; justify-content:flex-end; gap:12px;">
@@ -21265,13 +21264,12 @@ okBtn.style.opacity = '1';
 okBtn.style.cursor = 'pointer';
 inp.style.borderColor = 'var(--pk-pri)';
 }
+if (extInp) extInp.style.borderColor = inp.style.borderColor;
 };
 
 inp.focus();
-if (isFileRename) {
+if (renameKind) {
 inp.select();
-} else if (renameKind) {
-inp.setSelectionRange(inp.value.length, inp.value.length);
 }
 if (expandableNameInput) {
 inp.addEventListener('beforeinput', e => { if (e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph') e.preventDefault(); });
@@ -21280,9 +21278,6 @@ inp.setSelectionRange(0, val.lastIndexOf('.'));
 } else if (!renameKind) {
 inp.select();
 }
-
-const selectAllBtn = m.querySelector('#prm_select_all');
-if (selectAllBtn) selectAllBtn.onclick = () => { inp.focus(); inp.select(); };
 
 inp.addEventListener('input', () => {
 if (expandableNameInput && /[\r\n]/.test(inp.value)) inp.value = inp.value.replace(/[\r\n]+/g, ' ');
