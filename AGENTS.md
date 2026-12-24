@@ -16,7 +16,7 @@
 | # | 功能 | 类型 | 实现位置 | 说明 |
 | --- | --- | --- | --- | --- |
 | 1 | 清理图片文件 | 新增 | `UI.btnCleanImages.onclick`（约 81995 行）；工具栏 `#pk-clean-images` | 从当前目录递归扫描所有子目录，按图片扩展名与文件类型识别图片，统计数量与总大小，确认后批量删除；遵循资源管理器保护名单，查重/透视/分享解析等虚拟视图下禁用 |
-| 2 | 单个文件重命名拆分名称与后缀 | 优化 | `splitPkFileName()` / `showPrompt()` 的 `renameKind === 'file'` 分支（约 21152 行） | 名称框 + 固定不可编辑的点 + 后缀框；打开对话框时默认选中主名，不显示「选中主名」按钮；重名与长度按拼接后的完整文件名校验；文件夹重命名、批量重命名保持上游逻辑 |
+| 2 | 重命名拆分名称与后缀 | 优化 | `splitPkFileName()` / `showPrompt()` 的 `renameKind` 分支（约 21152 行） | 文件名框与后缀框上下分排，后缀框（含固定不可编辑的 `.` 分隔符）动态位于文件名框右下角；打开对话框时文件重命名默认选中主名，文件夹重命名默认全选并移除右下角「全选」按钮；重名与长度按拼接后的完整文件名校验；批量重命名保持上游逻辑 |
 | 3 | 文件夹右键菜单移除「清理空文件夹」 | 调整 | `UI.ctx` 构建处（约 16189 行） | 只删右键菜单项；工具栏 `#pk-prune` 按钮与 `Ctrl + Delete` 快捷键保留 |
 | 4 | 更新检测与安装源分离 | 调整 | `.user.js` / `.meta.js` 头部 `@updateURL`、`@downloadURL`；README 各语言安装按钮；`I18N_CONF` 与 `i18n/manifest.json` | 自动更新（含 README 安装链接）全部指向本仓库 raw 地址，更新时安装本仓库产物；内置检查 `CONF.scriptUpdateManifestUrl` 仍读上游 `version.json`，仅用于提示「上游已发版、待合并」；i18n 清单与语言包地址指向本仓库 raw，保证个人功能文案的翻译生效 |
 | 5 | 作者署名补充 | 调整 | `.user.js` / `.meta.js` 头部 `@author` | 在 `digbug82` 之后追加 `StarryskyLL`，保留上游作者署名，不动 `@namespace` |
@@ -98,3 +98,16 @@ git diff --stat                                 # 控制改动范围
 - 不因个人功能改动上游 API 调用结构、缓存键或配置 schema；必须改时同步写迁移逻辑并在 README 登记。
 - 不在没有明确指示时升级版本号、重排文件结构或做大范围重构。
 - 不提交任何账号凭据、Token、私人链接或测试数据。
+
+## 7. 脚本猫调试（sctl）
+
+本仓库脚本在浏览器里调试走 sctl 外部接入；完整环境与命令说明见 `D:\Code\ScriptCat\AGENTS.md`，细节冲突时以 `sctl <命令> --help` 为准。
+
+- 开工先 `sctl status` 看 daemon 与扩展连接。daemon 没跑时，在当前会话用**受管后台任务**运行 `sctl serve` 并记下任务 id（不要用 `Start-Process` 脱离会话启动，也不要 `sctl service enable`）；8643 已有 daemon 时不重复启动。
+- `extension connected: false` 时提醒用户手动打开「脚本猫 → 设置 → 工具 → 外部接入 → 开启/接入 sctl」，等用户明确说已连上再查，不要反复轮询。
+- 常用：`sctl scriptcats -o json`、`sctl get`、`sctl get <uuid> -o source --lines 100-250`、`sctl grep <uuid> <query>`、`sctl logs <uuid> --since 10m`、`sctl run <uuid>`（后台/定时脚本，会真实执行）；安装/更新本地脚本 `sctl install <文件>`，内容锚定编辑 `sctl edit <uuid> --replace 'old' --with 'new'`。
+- 本脚本约 4 MB，超过 ScriptCat 外部接入 2 MiB 的 `maxSourceBytes` 限制，`sctl install` / `sctl edit` 会报 `PAYLOAD_TOO_LARGE`。遇到这种情况不要折腾调试壳或其他绕过方式，直接提醒用户手动更新脚本即可。
+- 本机脚本猫是**直接授权**：`sctl install` 可能打印等待授权后超时，但不代表没装上，以 `sctl get <uuid> -o json` 的 `version` / `updatedAt` 为准，不要叫用户找弹窗或立刻重试安装。
+- 改已装脚本前先 `sctl get` 确认身份：`@name` + `@namespace` 不变，页面脚本与后台/定时脚本不能同身份互转；不改/不跑用户其它已装脚本，删除前先问用户。
+- 配对码、Cookie、Authorization 等凭据不要写进对话、文件或日志。
+- 页面自动化（`sctl page` / `sctl debug` / `sctl tabs`）需要 sctl Browser，本机未安装/未配对，暂不可用。
