@@ -4199,6 +4199,7 @@ html.pk-txt-preview-fullscreen-lock, body.pk-txt-preview-fullscreen-lock { overf
 .pk-ov.pk-hide-btn-text .pk-maximized #pk-quota-head { flex-direction: column !important; align-items: center !important; justify-content: flex-end !important; gap: 2px !important; }
 .pk-ov.pk-hide-btn-text .pk-maximized #pk-transfer-detail-btn { order: 1 !important; align-items: center !important; margin: 0 0 2px 0 !important; }
 .pk-ov.pk-hide-btn-text .pk-maximized #pk-quota-txt { order: 2 !important; font-size: 10px !important; font-weight: 700 !important; transform: scale(0.8) !important; line-height: 1 !important; }
+.pk-ov.pk-hide-btn-text .pk-maximized #pk-quota-remaining { font-size: 10px !important; font-weight: 700 !important; transform: scale(0.8) !important; line-height: 1 !important; }
 .pk-ov.pk-hide-btn-text .pk-maximized #pk-quota-bar-box { width: 44px !important; height: 4px !important; border-radius: 2px !important; }
 .pk-ov.pk-hide-btn-text .pk-mobile-context-action > span { display:none!important; }
 .pk-ov.pk-hide-btn-text .pk-mobile-context-action { width:40px!important; min-width:40px!important; padding:0!important; gap:0!important; }
@@ -5094,6 +5095,7 @@ body.pk-body-max .pk-crumb-pop .pk-crumb-name-wrap .pk-tag-default { font-size:1
 #pk-transfer-detail-btn { order: 1; display: flex; align-items: center; justify-content: center; width: 24px; min-width: 24px; height: 18px; margin: 0 0 2px 0; color: var(--pk-fg); opacity: 0.72; cursor: pointer; user-select: none; transition: none; line-height: 1; }
 #pk-quota-txt { order: 2; }
 #pk-transfer-detail-btn svg { width: 18px !important; height: 18px !important; display: block; }
+#pk-quota-remaining { display: none; font-size: 10px; color: var(--pk-fg); font-weight: 700; opacity: .72; transform: scale(0.8); font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; }
 @media (hover:hover) and (pointer:fine){#pk-transfer-detail-btn:hover { color: var(--pk-pri); }}1.04); }
 .pk-maximized #pk-quota-wrap { margin-top: auto !important; width: 100% !important; display: flex !important; flex-direction: column !important; justify-content: flex-end !important; align-items: stretch !important; padding: 0 10px 6px 10px !important; box-sizing: border-box !important; }
 .pk-maximized #pk-quota-head { flex-direction: row !important; justify-content: space-between !important; align-items: flex-end !important; gap: 6px !important; }
@@ -5199,6 +5201,7 @@ body.pk-body-max .pk-crumb-pop .pk-crumb-name-wrap .pk-tag-default { font-size:1
 @media (hover:hover) and (pointer:fine){#pk_cloud_torrent_trigger:hover, #pk_cloud_change_dir:hover { text-decoration: underline; }}
 .pk-maximized #pk-quota-bar-box { width: 100% !important; height: 6px !important; transition: none !important; border-radius: 3px !important; }
 .pk-maximized #pk-quota-txt { font-size: 12px !important; transform: none !important; opacity: 1; font-weight: normal !important; white-space: nowrap; }
+.pk-maximized #pk-quota-remaining { font-size: 12px !important; font-weight: normal !important; opacity: 1; transform: none !important; }
 .pk-maximized .pk-hd { height: 60px !important; padding: 0 20px !important; }
 .pk-maximized .pk-tt { font-size: 24px !important; }
 .pk-maximized .pk-tt svg { width: 50px !important; height: 50px !important; }
@@ -15856,6 +15859,7 @@ el.innerHTML = `
 <div style="width:44px; height:4px; background:var(--pk-bd); border-radius:2px; overflow:hidden; position:relative;" id="pk-quota-bar-box">
     <div id="pk-quota-bar" style="position:absolute; left:0; top:0; height:100%; width:0%; background:var(--pk-pri); transition:width 0.5s ease-out;"></div>
 </div>
+<div id="pk-quota-remaining"></div>
 </div>
 </div>
 
@@ -83883,6 +83887,12 @@ const isMaxNow = UI.win.classList.contains('pk-maximized');
 const isCompactQuota = el.classList.contains('pk-hide-btn-text');
 const nextText = (isMaxNow && !isCompactQuota) ? `${S.quota.usedStr} / ${S.quota.limitStr}` : `${S.quota.pct}%`;
 if (txt.textContent !== nextText) txt.textContent = nextText;
+const remainingEl = el.querySelector('#pk-quota-remaining');
+if (remainingEl) {
+const nextRemaining = L.storage_remaining.replace('{n}', S.quota.remainingStr);
+if (remainingEl.textContent !== nextRemaining) remainingEl.textContent = nextRemaining;
+remainingEl.style.display = 'block';
+}
 };
 
 const updateQuotaUI = async (options = null) => {
@@ -83916,7 +83926,8 @@ usedStr: fQ(used, 2),
 limitStr: fQ(limit, 0),
 pct: pct,
 usedRaw: used,
-limitRaw: limit
+limitRaw: limit,
+remainingStr: fmtTransferQuotaSize(Math.max(0, limit - used))
 };
 
 const bar = el.querySelector('#pk-quota-bar');
@@ -83925,7 +83936,7 @@ const panel = el.querySelector('#pk-quota-panel');
 if (bar) bar.style.width = pct + '%';
 refreshQuotaText();
 
-if (panel) panel.setAttribute('data-pk-tip', `${L.lbl_storage}: ${pct}% (${S.quota.usedStr} / ${S.quota.limitStr})`);
+if (panel) panel.setAttribute('data-pk-tip', `${L.lbl_storage}: ${pct}% (${S.quota.usedStr} / ${S.quota.limitStr}) · ${L.storage_remaining.replace('{n}', S.quota.remainingStr)}`);
 
 if (bar) {
 if (parseFloat(pct) > 90) bar.style.background = '#d93025';
