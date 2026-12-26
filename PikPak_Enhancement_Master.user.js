@@ -3914,6 +3914,10 @@ const CSS = `
 .pk-magnet-file-search:focus { border-color:var(--pk-pri); }
 .pk-magnet-file-toggle { height:34px; border:1px solid var(--pk-bd); border-radius:6px; padding:0 11px; background:var(--pk-bg); color:var(--pk-fg); font:inherit; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
 .pk-magnet-file-status { min-height:20px; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:var(--pk-muted); }
+.pk-magnet-route-hint { display:flex; align-items:center; gap:6px; width:100%; min-height:30px; padding:6px 10px; border:1px solid var(--pk-bd); border-radius:8px; background:var(--pk-hl); color:var(--pk-muted); font-size:12px; line-height:1.45; box-sizing:border-box; }
+.pk-magnet-route-hint[hidden] { display:none!important; }
+.pk-magnet-route-hint.is-instant { border-color:rgba(0,103,192,.24); background:rgba(0,103,192,.08); color:var(--pk-pri); font-weight:700; }
+.pk-magnet-route-hint.is-cloud { border-color:rgba(198,40,40,.24); background:rgba(198,40,40,.08); color:#c62828; font-weight:700; }
 .pk-magnet-file-warning { color:#c62828; text-align:right; }
 .pk-magnet-file-list { height:300px; min-height:220px; overflow:auto; border:1px solid var(--pk-bd); border-radius:6px; background:var(--pk-bg); overscroll-behavior:contain; }
 .pk-magnet-file-state { min-height:220px; display:flex; align-items:center; justify-content:center; padding:20px; color:var(--pk-muted); font-size:13px; text-align:center; box-sizing:border-box; }
@@ -8635,6 +8639,9 @@ zh: {
   "msg_magnet_recorded_skip_all": "所选文件均已被资源管理器记录，未重复保存",
   "msg_magnet_selected_summary": "已选 {n} 个文件，共 {s}",
   "msg_magnet_unindexed_selected": "其中 {n} 个未收录文件将被跳过",
+  "msg_magnet_route_instant": "保存方式：秒传（不消耗云下载次数）",
+  "msg_magnet_route_cloud": "保存方式：云下载（消耗 1 次云下载次数）",
+  "msg_magnet_route_no_ready": "所选文件均未收录，无法秒传",
   "btn_magnet_save_all": "保存全部",
   "btn_magnet_save_selected": "保存所选",
   "btn_magnet_save_available": "保存可用项",
@@ -73673,6 +73680,7 @@ const m = showModal(`
         ${L.tip_cloud_save_path ? `<span class="pk-magnet-save-help" role="button" tabindex="0" aria-label="${esc(L.tip_cloud_save_path)}" data-pk-tip="${esc(L.tip_cloud_save_path)}">${CONF.icons.help}</span>` : ''}
         <span class="pk-magnet-save-change" id="pk_magnet_change_dir">${esc(L.btn_modify)}</span>
     </div>
+    <div class="pk-magnet-route-hint" id="pk_magnet_route_hint" aria-live="polite" hidden></div>
     <div class="pk-magnet-actions">
         <button type="button" class="pk-btn" id="pk_magnet_cancel" style="height:38px; min-width:86px; border-radius:9px;">${esc(TXT.btn_cancel)}</button>
         <button type="button" class="pk-btn pri" id="pk_magnet_continue" style="height:38px; min-width:128px; border-radius:9px; background:var(--pk-pri); border:none; color:#fff; font-weight:800;">${esc(TXT.btn_magnet_save_all)}</button>
@@ -73861,6 +73869,7 @@ const fileSearch = m.querySelector('#pk_magnet_file_search');
 const fileToggleAll = m.querySelector('#pk_magnet_toggle_all');
 const fileSkipRecorded = m.querySelector('#pk_magnet_skip_recorded');
 const fileStatus = m.querySelector('#pk_magnet_file_status');
+const routeHint = m.querySelector('#pk_magnet_route_hint');
 const fileList = m.querySelector('#pk_magnet_file_list');
 let resourceSearchText = '';
 let resourceRenderLimit = 160;
@@ -73869,6 +73878,13 @@ let selectedResourceSize = 0;
 let selectedResourceReadyCount = 0;
 let skipRecordedResources = defaultSkipRecordedResources;
 if (continueBtn && skipRecordedResources) continueBtn.disabled = true;
+
+const setMagnetRouteHint = (kind, text) => {
+if (!routeHint) return;
+routeHint.hidden = !text;
+routeHint.className = `pk-magnet-route-hint${text && kind ? ` is-${kind}` : ''}`;
+routeHint.textContent = text || '';
+};
 
 const indexResourceNode = (node, ancestors = []) => {
 if (!node) return 0;
@@ -73962,12 +73978,14 @@ if (!continueBtn) return;
 if (resourceStatus === 'loading') {
 continueBtn.disabled = activeMagnetPane === 'files' || skipRecordedResources;
 continueBtn.textContent = TXT.btn_magnet_save_all;
+setMagnetRouteHint('', '');
 return;
 }
 if (!resourceResolution || !resourceResolution.indexed) {
 continueBtn.disabled = skipRecordedResources;
 continueBtn.textContent = TXT.btn_magnet_save_all;
 if (fileToggleAll) fileToggleAll.disabled = true;
+setMagnetRouteHint('cloud', TXT.msg_magnet_route_cloud);
 return;
 }
 const selectedCount = selectedResourceIds.size;
@@ -73975,6 +73993,12 @@ const selectableFiles = resourceResolution.files.filter(file => !skipRecordedRes
 const allSelected = selectedCount === resourceResolution.files.length;
 const allSelectableSelected = selectableFiles.length > 0 && selectedCount === selectableFiles.length;
 const unavailableCount = selectedCount - selectedResourceReadyCount;
+const routeSelectedFiles = resourceResolution.files.filter(file => selectedResourceIds.has(file.uid) && !(skipRecordedResources && file._recordedSkip));
+const routeRecordedSkippedCount = skipRecordedResources && resourceResolution._recordedSkipStats
+? Number(resourceResolution._recordedSkipStats.skippedFileCount || 0)
+: 0;
+const routeAllSelected = routeSelectedFiles.length === resourceResolution.files.length && routeRecordedSkippedCount === 0;
+const routeInstantReady = routeAllSelected && routeSelectedFiles.length > 0 && routeSelectedFiles.every(file => file && file.gcid);
 const query = resourceSearchText.trim().toLowerCase();
 const visibleSelection = query
 ? resourceResolution.files.reduce((stats, file) => {
@@ -74004,6 +74028,10 @@ const recordedStats = skipRecordedResources && resourceResolution._recordedSkipS
 const recordedSummary = skipRecordedResources && recordedStats.skippedFileCount > 0 ? TXT.msg_magnet_recorded_skip_summary.replace('{n}', String(recordedStats.skippedFileCount)).replace('{f}', String(recordedStats.fileCount)).replace('{d}', String(recordedStats.folderCount)) : '';
 fileStatus.innerHTML = `<span>${esc(summary)}</span>${warning ? `<span class="pk-magnet-file-warning">${esc(warning)}</span>` : ''}${recordedSummary ? `<span class="pk-magnet-file-recorded-summary">${esc(recordedSummary)}</span>` : ''}`;
 }
+if (selectedCount === 0) setMagnetRouteHint('', '');
+else if (!routeAllSelected && selectedResourceReadyCount === 0) setMagnetRouteHint('', TXT.msg_magnet_route_no_ready);
+else if (routeAllSelected && !routeInstantReady) setMagnetRouteHint('cloud', TXT.msg_magnet_route_cloud);
+else setMagnetRouteHint('instant', TXT.msg_magnet_route_instant);
 };
 
 const getMagnetResourceSearchMatch = (node, query) => {

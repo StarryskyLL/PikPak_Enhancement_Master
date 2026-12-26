@@ -23,8 +23,9 @@
 | 6 | 剩余存储空间显示 | 新增 | `refreshQuotaText()` / `updateQuotaUI()`（约 83883 行）；`#pk-quota-remaining` | 左下角存储空间面板显示「剩余 x」容量，悬停提示同步补充剩余空间；随现有配额刷新逻辑更新，最大化与隐藏按钮文字模式下自适应字号 |
 | 7 | 云下载剩余次数显示 | 新增 | `getCloudDownloadQuotaDisplay()` / `paintCloudDownloadQuotaText()` / `updateQuotaUI()`（约 83915 行）；`#pk_cloud_quota_text` | 读取 `/drive/v1/about` 的 `quotas.cloud_download`，在「创建云下载任务」弹窗显示今日云下载剩余 `{n} / {t}` 次（已用 `{u}` 次）；会员显示不限次数，每日 00:00（UTC+8）重置；随现有配额刷新逻辑更新 |
 | 8 | 磁链全选时优先秒传保存 | 优化 | `executeMagnetPreviewResult()`（约 11181 行） | 修复「全选即云下载」导致单文件磁链无法走秒传的问题：全部选中文件都有 gcid 时改走 `executeMagnetInstantSelection()` 秒传保存；有未收录文件时仍提交云下载，秒传全部失败时回退云下载 |
+| 9 | 磁链保存方式提示 | 新增 | `updateMagnetSelectionState()` / `#pk_magnet_route_hint`（约 73960 行） | 磁链预览弹窗按当前选择实时提示「保存方式：秒传（不消耗云下载次数）」或「保存方式：云下载（消耗 1 次云下载次数）」；所选文件均未收录时提示无法秒传 |
 
-与以上功能配套的 i18n 键：`btn_clean_images`、`tip_clean_images`、`msg_clean_images_confirm`、`msg_clean_images_none`、`msg_clean_images_found`、`msg_clean_images_done`。剩余存储空间显示复用现有 `storage_remaining` 键。云下载剩余次数显示新增 `cloud_download_quota_remaining`、`cloud_download_quota_unlimited`、`cloud_download_quota_loading`、`cloud_download_quota_unavailable`、`tip_cloud_download_quota_reset`。
+与以上功能配套的 i18n 键：`btn_clean_images`、`tip_clean_images`、`msg_clean_images_confirm`、`msg_clean_images_none`、`msg_clean_images_found`、`msg_clean_images_done`。剩余存储空间显示复用现有 `storage_remaining` 键。云下载剩余次数显示新增 `cloud_download_quota_remaining`、`cloud_download_quota_unlimited`、`cloud_download_quota_loading`、`cloud_download_quota_unavailable`、`tip_cloud_download_quota_reset`。磁链保存方式提示新增 `msg_magnet_route_instant`、`msg_magnet_route_cloud`、`msg_magnet_route_no_ready`。
 
 ## 2. 合并上游更新（核心流程）
 
