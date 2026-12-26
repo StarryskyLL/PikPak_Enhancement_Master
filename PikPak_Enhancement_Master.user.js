@@ -4064,8 +4064,8 @@ html.pk-txt-preview-fullscreen-lock, body.pk-txt-preview-fullscreen-lock { overf
 .pk-tt { font-weight:700; font-size:20px; display:flex; align-items:center; gap:10px; min-width:0; flex:1 1 auto; overflow:visible; white-space:nowrap; }
 .pk-tt svg { color: #333; margin-right: 0; transition: color 0.2s ease; }
 .pk-ov.pk-dark .pk-tt svg { color: #fff; }
-.pk-account-chip { display:flex; flex-direction:column; align-items:flex-end; justify-content:center; flex:0 1 auto; min-width:0; max-width:min(260px, 22vw); margin-right:4px; text-align:right; white-space:nowrap; line-height:1.25; user-select:none; }
-.pk-account-chip > span { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pk-account-chip { display:flex; flex-direction:column; align-items:flex-end; justify-content:center; flex:0 1 auto; min-width:0; max-width:min(260px, 22vw); margin-right:4px; text-align:right; white-space:nowrap; line-height:1.25; -webkit-user-select:text; user-select:text; cursor:text; }
+.pk-account-chip > span { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; -webkit-user-select:text; user-select:text; }
 .pk-account-name { font-size:13px; font-weight:600; color:var(--pk-fg); }
 .pk-account-id { font-size:11px; color:var(--pk-fg); opacity:.65; }
 .pk-tb { height: 50px !important; padding: 0 8px !important; border-bottom: 1px solid var(--pk-bd); display: flex; gap: clamp(4px, 0.6vw, 8px) !important; align-items: center !important; background: var(--pk-bg); overflow: visible !important; flex-wrap: nowrap !important; position: relative; }
@@ -4208,6 +4208,7 @@ html.pk-txt-preview-fullscreen-lock, body.pk-txt-preview-fullscreen-lock { overf
 .pk-ov.pk-hide-btn-text .pk-maximized #pk-transfer-detail-btn { order: 1 !important; align-items: center !important; margin: 0 0 2px 0 !important; }
 .pk-ov.pk-hide-btn-text .pk-maximized #pk-quota-txt { order: 2 !important; font-size: 10px !important; font-weight: 700 !important; transform: scale(0.8) !important; line-height: 1 !important; }
 .pk-ov.pk-hide-btn-text .pk-maximized #pk-quota-remaining { font-size: 10px !important; font-weight: 700 !important; transform: scale(0.8) !important; line-height: 1 !important; }
+.pk-ov.pk-hide-btn-text .pk-maximized #pk-daily-quota-text { font-size: 10px !important; font-weight: 700 !important; transform: scale(0.8) !important; line-height: 1 !important; }
 .pk-ov.pk-hide-btn-text .pk-maximized #pk-quota-bar-box { width: 44px !important; height: 4px !important; border-radius: 2px !important; }
 .pk-ov.pk-hide-btn-text .pk-mobile-context-action > span { display:none!important; }
 .pk-ov.pk-hide-btn-text .pk-mobile-context-action { width:40px!important; min-width:40px!important; padding:0!important; gap:0!important; }
@@ -5104,6 +5105,7 @@ body.pk-body-max .pk-crumb-pop .pk-crumb-name-wrap .pk-tag-default { font-size:1
 #pk-quota-txt { order: 2; }
 #pk-transfer-detail-btn svg { width: 18px !important; height: 18px !important; display: block; }
 #pk-quota-remaining { display: none; font-size: 10px; color: var(--pk-fg); font-weight: 700; opacity: .72; transform: scale(0.8); font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; }
+#pk-daily-quota-text { display: none; font-size: 10px; color: var(--pk-fg); font-weight: 700; opacity: .72; transform: scale(0.8); line-height: 1.2; text-align: center; white-space: pre-line; font-variant-numeric: tabular-nums; }
 @media (hover:hover) and (pointer:fine){#pk-transfer-detail-btn:hover { color: var(--pk-pri); }}1.04); }
 .pk-maximized #pk-quota-wrap { margin-top: auto !important; width: 100% !important; display: flex !important; flex-direction: column !important; justify-content: flex-end !important; align-items: stretch !important; padding: 0 10px 6px 10px !important; box-sizing: border-box !important; }
 .pk-maximized #pk-quota-head { flex-direction: row !important; justify-content: space-between !important; align-items: flex-end !important; gap: 6px !important; }
@@ -5210,6 +5212,7 @@ body.pk-body-max .pk-crumb-pop .pk-crumb-name-wrap .pk-tag-default { font-size:1
 .pk-maximized #pk-quota-bar-box { width: 100% !important; height: 6px !important; transition: none !important; border-radius: 3px !important; }
 .pk-maximized #pk-quota-txt { font-size: 12px !important; transform: none !important; opacity: 1; font-weight: normal !important; white-space: nowrap; }
 .pk-maximized #pk-quota-remaining { font-size: 12px !important; font-weight: normal !important; opacity: 1; transform: none !important; }
+.pk-maximized #pk-daily-quota-text { font-size: 12px !important; font-weight: normal !important; opacity: 1; transform: none !important; text-align: left !important; }
 .pk-maximized .pk-hd { height: 60px !important; padding: 0 20px !important; }
 .pk-maximized .pk-tt { font-size: 24px !important; }
 .pk-maximized .pk-tt svg { width: 50px !important; height: 50px !important; }
@@ -7985,6 +7988,7 @@ zh: {
   "cloud_download_quota_loading": "今日云下载剩余：读取中…",
   "cloud_download_quota_unavailable": "今日云下载剩余：暂时无法获取",
   "tip_cloud_download_quota_reset": "每日 00:00（UTC+8）重置",
+  "lbl_daily_quota": "每日限额",
   "ph_cloud_links": "支持链接格式：\n- 各种下载链接，如magnet。\n- YouTube、X (Twitter)、TikTok、Facebook等分享链接。\n通过换行可一次性添加多条链接。",
   "lbl_save_to": "文件将被保存至：",
   "lbl_default_folder": "默认文件夹",
@@ -15888,6 +15892,7 @@ el.innerHTML = `
     <div id="pk-quota-bar" style="position:absolute; left:0; top:0; height:100%; width:0%; background:var(--pk-pri); transition:width 0.5s ease-out;"></div>
 </div>
 <div id="pk-quota-remaining"></div>
+<div id="pk-daily-quota-text"></div>
 </div>
 </div>
 
@@ -83765,6 +83770,7 @@ const base = data && data.base;
 if (!base) throw new Error('base missing');
 transferQuotaCacheBase = base;
 transferQuotaCacheAt = Date.now();
+paintDailyQuotaText(base);
 return base;
 };
 
@@ -83967,6 +83973,25 @@ if (cq.unlimited) return L.cloud_download_quota_unlimited;
 return formatI18nCount(L.cloud_download_quota_remaining, { n: cq.remaining, u: cq.usage, t: cq.limit });
 };
 
+const paintDailyQuotaText = (base = transferQuotaCacheBase) => {
+const node = el.querySelector('#pk-daily-quota-text');
+if (!node) return;
+const isTransferQuotaNonVip = base && (base.sub_status === false || String(base.vip_status || '').toLowerCase() !== 'valid');
+const quota = base && base.download_daily;
+const total = Number((quota && quota.total_assets) || 0);
+if (!isTransferQuotaNonVip || !(total > 0)) {
+node.style.display = 'none';
+node.textContent = '';
+node.removeAttribute('data-pk-tip');
+return;
+}
+const used = Number((quota && (quota.assets || quota.size)) || 0);
+const remainingText = L.storage_remaining.replace('{n}', fmtTransferQuotaSize(Math.max(0, total - used)));
+node.textContent = `${L.lbl_daily_quota}\n${remainingText}`;
+node.style.display = 'block';
+node.setAttribute('data-pk-tip', `${L.transfer_quota_daily_non_vip}\n${L.transfer_quota_used_total.replace('{u}', fmtTransferQuotaSize(used)).replace('{t}', fmtTransferQuotaSize(total))}\n${L.tip_cloud_download_quota_reset}`);
+};
+
 const paintCloudDownloadQuotaText = () => {
 document.querySelectorAll('#pk_cloud_quota_text').forEach(node => {
 if (!node) return;
@@ -84095,6 +84120,8 @@ else if (parseFloat(pct) > 70) bar.style.background = '#faad14';
 else bar.style.background = 'var(--pk-pri)';
 }
 paintCloudDownloadQuotaText();
+paintDailyQuotaText();
+void fetchTransferQuotaBase().then(base => paintDailyQuotaText(base)).catch(() => {});
 return true;
 } catch (e) {
 return false;

@@ -438,6 +438,7 @@
   "cloud_download_quota_loading": "Baki muat turun awan hari ini: Memuatkan…",
   "cloud_download_quota_unavailable": "Baki muat turun awan hari ini: Sementara tidak tersedia",
   "tip_cloud_download_quota_reset": "Ditetapkan semula setiap hari pada 00:00 (UTC+8)",
+  "lbl_daily_quota": "Had harian",
   "ph_cloud_links": "Format pautan yang disokong:\n- Pelbagai pautan muat turun, seperti magnet.\n- Pautan perkongsian YouTube, X (Twitter), TikTok, Facebook dan lain-lain.\nGunakan baris baharu untuk menambah berbilang pautan sekali gus.",
   "lbl_save_to": "Fail akan disimpan ke:",
   "lbl_default_folder": "Folder Lalai",

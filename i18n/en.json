@@ -438,6 +438,7 @@
   "cloud_download_quota_loading": "Cloud downloads remaining today: Loading...",
   "cloud_download_quota_unavailable": "Cloud downloads remaining today: Temporarily unavailable",
   "tip_cloud_download_quota_reset": "Resets daily at 00:00 (UTC+8)",
+  "lbl_daily_quota": "Daily limit",
   "ph_cloud_links": "Supported links:\n- Magnet, HTTP, FTP, etc.\n- YouTube, X (Twitter), TikTok, Facebook, etc.\nAdd multiple links by starting a new line.",
   "lbl_save_to": "Save to:",
   "lbl_default_folder": "Default Folder",

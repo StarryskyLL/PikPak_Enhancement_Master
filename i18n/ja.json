@@ -438,6 +438,7 @@
   "cloud_download_quota_loading": "本日のクラウドダウンロード残り回数: 読み込み中…",
   "cloud_download_quota_unavailable": "本日のクラウドダウンロード残り回数: 一時的に取得できません",
   "tip_cloud_download_quota_reset": "毎日 00:00（UTC+8）にリセット",
+  "lbl_daily_quota": "1日の上限",
   "ph_cloud_links": "対応リンク形式：\n- magnetなどの各種ダウンロードリンク\n- YouTube、X (Twitter)、TikTok、Facebookなどの共有リンク\n改行で複数リンクの一括追加が可能です。",
   "lbl_save_to": "保存先：",
   "lbl_default_folder": "デフォルトフォルダ",
