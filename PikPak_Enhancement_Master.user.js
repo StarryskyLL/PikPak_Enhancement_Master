@@ -4064,6 +4064,10 @@ html.pk-txt-preview-fullscreen-lock, body.pk-txt-preview-fullscreen-lock { overf
 .pk-tt { font-weight:700; font-size:20px; display:flex; align-items:center; gap:10px; min-width:0; flex:1 1 auto; overflow:visible; white-space:nowrap; }
 .pk-tt svg { color: #333; margin-right: 0; transition: color 0.2s ease; }
 .pk-ov.pk-dark .pk-tt svg { color: #fff; }
+.pk-account-chip { display:flex; flex-direction:column; align-items:flex-end; justify-content:center; flex:0 1 auto; min-width:0; max-width:min(260px, 22vw); margin-right:4px; text-align:right; white-space:nowrap; line-height:1.25; user-select:none; }
+.pk-account-chip > span { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pk-account-name { font-size:13px; font-weight:600; color:var(--pk-fg); }
+.pk-account-id { font-size:11px; color:var(--pk-fg); opacity:.65; }
 .pk-tb { height: 50px !important; padding: 0 8px !important; border-bottom: 1px solid var(--pk-bd); display: flex; gap: clamp(4px, 0.6vw, 8px) !important; align-items: center !important; background: var(--pk-bg); overflow: visible !important; flex-wrap: nowrap !important; position: relative; }
 .pk-mobile-context-actions { display:none; }
 .pk-mobile-context-action { display:inline-flex; align-items:center; justify-content:center; }
@@ -5555,6 +5559,9 @@ html.pk-player-web-fullscreen-lock, body.pk-player-web-fullscreen-lock { overflo
 .pk-ov.pk-hide-btn-text .pk-win:is(.pk-mobile-actionbar-selection,.pk-mobile-actionbar-disabled-browse) .pk-mobile-context-action { width:40px!important; min-width:40px!important; max-width:40px!important; padding:0!important; gap:0!important; }
 .pk-ov.pk-hide-btn-text .pk-win:is(.pk-mobile-actionbar-selection,.pk-mobile-actionbar-disabled-browse) .pk-mobile-context-action > span { display:none!important; }
 .pk-win:is(.pk-mobile-actionbar-selection,.pk-mobile-actionbar-disabled-browse) #pk-mobile-action-blacklist { color:#d93025!important; }
+.pk-account-chip { max-width:min(140px, 26vw) !important; margin-right:2px !important; }
+.pk-account-name { font-size:12px !important; }
+.pk-account-id { font-size:10px !important; }
 @media (hover:hover) and (pointer:fine){.pk-win:is(.pk-mobile-actionbar-selection,.pk-mobile-actionbar-disabled-browse) .pk-mobile-context-action:hover:not(:disabled) { background:var(--pk-btn-hov)!important; }}
 .pk-win:is(.pk-mobile-actionbar-selection,.pk-mobile-actionbar-disabled-browse) .pk-mobile-context-action:disabled { opacity:.38!important; cursor:not-allowed!important; }
 .pk-win:is(.pk-mobile-actionbar-selection,.pk-mobile-actionbar-disabled-browse) .pk-mobile-context-action svg { width:18px!important; height:18px!important; margin:0!important; }
@@ -7904,6 +7911,9 @@ zh: {
   "txt_preview_links_failed": "TXT 链接提交云下载失败",
   "tip_close": "关闭 [Esc]",
   "tip_theme": "切换主题 [Alt] + [T]",
+  "label_account_info": "当前账号",
+  "account_info_loading": "正在读取账号信息...",
+  "account_info_unavailable": "账号信息暂时无法获取",
   "tip_rotate": "旋转 [R]",
   "tip_mirror": "镜像翻转 [H]",
   "tip_flip_v": "垂直翻转 [V]",
@@ -15900,6 +15910,10 @@ ${CONF.logoSVG('45px')}
 </div>
 </div>
 <div style="display:flex; gap:4px; flex-shrink:0;">
+<div class="pk-account-chip" id="pk-account-chip" role="group" aria-label="${esc(L.label_account_info)}">
+<span class="pk-account-name" id="pk-account-name">${esc(L.account_info_loading)}</span>
+<span class="pk-account-id" id="pk-account-id"></span>
+</div>
 <div class="pk-btn" id="pk-theme" style="width:32px;padding:0;justify-content:center;" data-pk-tip="${L.tip_theme}">${themeIcon}</div>
 <div class="pk-btn" id="pk-maximize" style="width:32px;padding:0;justify-content:center;" data-pk-tip="${L.tip_maximize}">${CONF.icons.maximize}</div>
 <div class="pk-btn" id="pk-close" style="width:32px;padding:0;justify-content:center;" data-pk-tip="${L.tip_close}">${CONF.icons.close}</div>
@@ -83962,6 +83976,58 @@ node.style.color = (cq && !cq.unlimited && cq.remaining <= 0) ? '#d93025' : '';
 });
 };
 
+let pkAccountProfile = null;
+let pkAccountProfileLoading = false;
+
+const paintAccountProfile = () => {
+const box = el.querySelector('#pk-account-chip');
+if (!box) return;
+const nameEl = el.querySelector('#pk-account-name');
+const accountEl = el.querySelector('#pk-account-id');
+if (!pkAccountProfile) {
+if (nameEl) nameEl.textContent = L.account_info_unavailable;
+if (accountEl) accountEl.textContent = '';
+return;
+}
+const profileName = String(pkAccountProfile.name || '');
+const profileAccount = String(pkAccountProfile.account || '');
+if (nameEl) nameEl.textContent = profileName;
+if (accountEl) accountEl.textContent = profileAccount;
+box.style.display = (profileName || profileAccount) ? 'flex' : 'none';
+box.setAttribute('title', [profileName, profileAccount].filter(Boolean).join('\n'));
+};
+
+const loadAccountProfile = async (headers, fallbackSub = '') => {
+if (pkAccountProfile || pkAccountProfileLoading) return;
+if (!headers || !headers.Authorization) return;
+pkAccountProfileLoading = true;
+try {
+const res = await fetch(`https://user.mypikpak.com/v1/user/me?_t=${Date.now()}`, { headers, cache: 'no-store' });
+if (!res.ok) throw new Error(`HTTP ${res.status}`);
+const raw = await res.json();
+const data = raw && raw.data && typeof raw.data === 'object' ? raw.data : (raw || {});
+const textOf = v => String(v == null ? '' : v).trim();
+let name = textOf(data.name || data.username || data.nickname || data.display_name);
+if (!name) {
+const domEl = document.querySelector('.name.ellipsis');
+name = domEl ? textOf(domEl.title || domEl.textContent) : '';
+}
+let account = textOf(data.email || data.phone_number || data.phone || '');
+if (!account) account = textOf(fallbackSub || data.sub || data.user_id || '');
+if (name || account) pkAccountProfile = { name, account };
+paintAccountProfile();
+} catch (e) {
+if (fallbackSub) {
+const domEl = document.querySelector('.name.ellipsis');
+const domName = domEl ? String(domEl.title || domEl.textContent || '').trim() : '';
+pkAccountProfile = { name: domName, account: String(fallbackSub).trim() };
+}
+paintAccountProfile();
+} finally {
+pkAccountProfileLoading = false;
+}
+};
+
 const updateQuotaUI = async (options = null) => {
 try {
 const headers = await getQuotaRequestHeaders(!!(options && options.waitForAuthReady));
@@ -83998,6 +84064,7 @@ unlimited: cqUnlimited
 }
 S.cloudDownloadQuota = cloudDownloadQuota;
 S.cloudDownloadQuotaLoaded = true;
+loadAccountProfile(headers, String((data && data.sub) || '').trim());
 
 const fQ = (v, d) => {
 let n = v, i = 0, units = ['B','KB','MB','GB','TB'];
