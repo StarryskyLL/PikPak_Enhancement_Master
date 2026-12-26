@@ -11179,7 +11179,8 @@ selectedFiles = selectedFiles.filter(file => !file._recordedSkip);
 recordedSkippedCount = resolution._recordedSkipStats ? Number(resolution._recordedSkipStats.skippedFileCount || 0) : Math.max(0, beforeRecordedFilter - selectedFiles.length);
 }
 const allSelected = !!(resolution && resolution.indexed && selectedFiles.length === resolution.files.length && recordedSkippedCount === 0);
-if (!resolution || !resolution.indexed || allSelected) {
+const allSelectedInstantReady = !!(allSelected && selectedFiles.length > 0 && selectedFiles.every(file => file && file.gcid));
+const submitCloudLink = () => {
 const submit = window.__pkSubmitCloudLinks;
 if (typeof submit !== 'function') throw new Error('Cloud task submit helper unavailable');
 return submit([link], {
@@ -11190,12 +11191,17 @@ skipMagnetSelection: true,
 logPrefix: options.logPrefix || 'Magnet Task Create Failed',
 successMessage: options.successMessage || L.msg_cloud_task_success
 });
+};
+if (!resolution || !resolution.indexed || (allSelected && !allSelectedInstantReady)) {
+return submitCloudLink();
 }
 if (!selectedFiles.length) {
 if (notify) notify(recordedSkippedCount > 0 ? L.msg_magnet_recorded_skip_all : L.msg_magnet_no_selection, 'warning');
 return { successCount: 0, failCount: 0, skippedCount: recordedSkippedCount, recordedSkippedCount, cancelled: true };
 }
-return executeMagnetInstantSelection(resolution, selectedFiles, result.targetId || '', { recordedSkippedCount });
+const instantResult = await executeMagnetInstantSelection(resolution, selectedFiles, result.targetId || '', { recordedSkippedCount });
+if (allSelectedInstantReady && instantResult && Number(instantResult.successCount || 0) === 0) return submitCloudLink();
+return instantResult;
 }
 
 async function apiGetSharePhrases(shareId) {
