@@ -7966,6 +7966,11 @@ zh: {
   "lbl_up_done": "已完成",
   "tip_up_pause_desc": "包含手动暂停及报错的任务",
   "title_cloud_task": "创建云下载任务",
+  "cloud_download_quota_remaining": "今日云下载剩余 {n} / {t} 次（已用 {u} 次）",
+  "cloud_download_quota_unlimited": "今日云下载：不限次数",
+  "cloud_download_quota_loading": "今日云下载剩余：读取中…",
+  "cloud_download_quota_unavailable": "今日云下载剩余：暂时无法获取",
+  "tip_cloud_download_quota_reset": "每日 00:00（UTC+8）重置",
   "ph_cloud_links": "支持链接格式：\n- 各种下载链接，如magnet。\n- YouTube、X (Twitter)、TikTok、Facebook等分享链接。\n通过换行可一次性添加多条链接。",
   "lbl_save_to": "文件将被保存至：",
   "lbl_default_folder": "默认文件夹",
@@ -74565,6 +74570,10 @@ const m = showModal(`
 
 <textarea class="pk-cloud-area pk-scroll" id="pk_cloud_input" placeholder="${L.ph_cloud_links}"></textarea>
 
+<div id="pk_cloud_quota_row" data-pk-tip="${esc(L.tip_cloud_download_quota_reset)}" style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:8px 12px; border:1px solid color-mix(in srgb, var(--pk-pri) 30%, var(--pk-bd)); border-radius:8px; background:color-mix(in srgb, var(--pk-pri) 7%, var(--pk-bg)); font-size:13px; line-height:1.45; color:var(--pk-fg);">
+    <span id="pk_cloud_quota_text" style="font-weight:600; opacity:0.92;">${esc(getCloudDownloadQuotaDisplay())}</span>
+</div>
+
 ${showMagnetCompanionTip ? `<div id="pk_magnet_companion_tip" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; border:1px solid color-mix(in srgb, var(--pk-pri) 45%, var(--pk-bd)); border-radius:8px; background:color-mix(in srgb, var(--pk-pri) 8%, var(--pk-bg));">
     <div style="display:flex; flex-direction:column; gap:3px; min-width:0;">
         <span style="font-size:13px; font-weight:700; color:var(--pk-fg);">${L.tip_magnet_companion_title}</span>
@@ -74617,6 +74626,14 @@ ${showMagnetCompanionTip ? `<div id="pk_magnet_companion_tip" style="display:fle
 const modalBox = m.querySelector('.pk-modal');
 modalBox.style.width = "560px";
 modalBox.style.padding = "30px";
+
+paintCloudDownloadQuotaText();
+updateQuotaUI().then((ok) => {
+if (!ok && !S.cloudDownloadQuota) {
+const cloudQuotaText = m.querySelector('#pk_cloud_quota_text');
+if (cloudQuotaText && cloudQuotaText.isConnected) cloudQuotaText.textContent = L.cloud_download_quota_unavailable;
+}
+});
 
 const companionTip = m.querySelector('#pk_magnet_companion_tip');
 const companionTipLearn = m.querySelector('#pk_magnet_companion_tip_learn');
@@ -83895,6 +83912,22 @@ remainingEl.style.display = 'block';
 }
 };
 
+const getCloudDownloadQuotaDisplay = () => {
+const cq = S.cloudDownloadQuota;
+if (!cq) return S.cloudDownloadQuotaLoaded ? L.cloud_download_quota_unavailable : L.cloud_download_quota_loading;
+if (cq.unlimited) return L.cloud_download_quota_unlimited;
+return formatI18nCount(L.cloud_download_quota_remaining, { n: cq.remaining, u: cq.usage, t: cq.limit });
+};
+
+const paintCloudDownloadQuotaText = () => {
+document.querySelectorAll('#pk_cloud_quota_text').forEach(node => {
+if (!node) return;
+node.textContent = getCloudDownloadQuotaDisplay();
+const cq = S.cloudDownloadQuota;
+node.style.color = (cq && !cq.unlimited && cq.remaining <= 0) ? '#d93025' : '';
+});
+};
+
 const updateQuotaUI = async (options = null) => {
 try {
 const headers = await getQuotaRequestHeaders(!!(options && options.waitForAuthReady));
@@ -83914,6 +83947,23 @@ if (!q) return false;
 const used = parseInt(q.usage);
 const limit = parseInt(q.limit);
 const pct = Math.min(100, (used / limit) * 100).toFixed(1);
+const cqRaw = data.quotas && data.quotas.cloud_download;
+let cloudDownloadQuota = null;
+if (cqRaw) {
+const cqLimit = parseInt(cqRaw.limit, 10);
+const cqUsage = parseInt(cqRaw.usage, 10);
+if (Number.isFinite(cqLimit) && Number.isFinite(cqUsage)) {
+const cqUnlimited = cqRaw.is_unlimited === true || cqRaw.is_unlimited === 'true' || cqLimit < 0;
+cloudDownloadQuota = {
+limit: cqLimit,
+usage: cqUsage,
+remaining: cqUnlimited ? null : Math.max(0, cqLimit - cqUsage),
+unlimited: cqUnlimited
+};
+}
+}
+S.cloudDownloadQuota = cloudDownloadQuota;
+S.cloudDownloadQuotaLoaded = true;
 
 const fQ = (v, d) => {
 let n = v, i = 0, units = ['B','KB','MB','GB','TB'];
@@ -83943,6 +83993,7 @@ if (parseFloat(pct) > 90) bar.style.background = '#d93025';
 else if (parseFloat(pct) > 70) bar.style.background = '#faad14';
 else bar.style.background = 'var(--pk-pri)';
 }
+paintCloudDownloadQuotaText();
 return true;
 } catch (e) {
 return false;

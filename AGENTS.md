@@ -21,8 +21,9 @@
 | 4 | 更新检测与安装源分离 | 调整 | `.user.js` / `.meta.js` 头部 `@updateURL`、`@downloadURL`；README 各语言安装按钮；`I18N_CONF` 与 `i18n/manifest.json` | 自动更新（含 README 安装链接）全部指向本仓库 raw 地址，更新时安装本仓库产物；内置检查 `CONF.scriptUpdateManifestUrl` 仍读上游 `version.json`，仅用于提示「上游已发版、待合并」；i18n 清单与语言包地址指向本仓库 raw，保证个人功能文案的翻译生效 |
 | 5 | 作者署名补充 | 调整 | `.user.js` / `.meta.js` 头部 `@author` | 在 `digbug82` 之后追加 `StarryskyLL`，保留上游作者署名，不动 `@namespace` |
 | 6 | 剩余存储空间显示 | 新增 | `refreshQuotaText()` / `updateQuotaUI()`（约 83883 行）；`#pk-quota-remaining` | 左下角存储空间面板显示「剩余 x」容量，悬停提示同步补充剩余空间；随现有配额刷新逻辑更新，最大化与隐藏按钮文字模式下自适应字号 |
+| 7 | 云下载剩余次数显示 | 新增 | `getCloudDownloadQuotaDisplay()` / `paintCloudDownloadQuotaText()` / `updateQuotaUI()`（约 83915 行）；`#pk_cloud_quota_text` | 读取 `/drive/v1/about` 的 `quotas.cloud_download`，在「创建云下载任务」弹窗显示今日云下载剩余 `{n} / {t}` 次（已用 `{u}` 次）；会员显示不限次数，每日 00:00（UTC+8）重置；随现有配额刷新逻辑更新 |
 
-与以上功能配套的 i18n 键：`btn_clean_images`、`tip_clean_images`、`msg_clean_images_confirm`、`msg_clean_images_none`、`msg_clean_images_found`、`msg_clean_images_done`。剩余存储空间显示复用现有 `storage_remaining` 键。
+与以上功能配套的 i18n 键：`btn_clean_images`、`tip_clean_images`、`msg_clean_images_confirm`、`msg_clean_images_none`、`msg_clean_images_found`、`msg_clean_images_done`。剩余存储空间显示复用现有 `storage_remaining` 键。云下载剩余次数显示新增 `cloud_download_quota_remaining`、`cloud_download_quota_unlimited`、`cloud_download_quota_loading`、`cloud_download_quota_unavailable`、`tip_cloud_download_quota_reset`。
 
 ## 2. 合并上游更新（核心流程）
 
