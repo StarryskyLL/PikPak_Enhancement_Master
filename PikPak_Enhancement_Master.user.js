@@ -84121,7 +84121,7 @@ else bar.style.background = 'var(--pk-pri)';
 }
 paintCloudDownloadQuotaText();
 paintDailyQuotaText();
-void fetchTransferQuotaBase().then(base => paintDailyQuotaText(base)).catch(() => {});
+void fetchTransferQuotaBase(true).then(base => paintDailyQuotaText(base)).catch(() => {});
 return true;
 } catch (e) {
 return false;

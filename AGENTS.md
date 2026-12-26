@@ -25,7 +25,7 @@
 | 8 | 磁链全选时优先秒传保存 | 优化 | `executeMagnetPreviewResult()`（约 11181 行） | 修复「全选即云下载」导致单文件磁链无法走秒传的问题：全部选中文件都有 gcid 时改走 `executeMagnetInstantSelection()` 秒传保存；有未收录文件时仍提交云下载，秒传全部失败时回退云下载 |
 | 9 | 磁链保存方式提示 | 新增 | `updateMagnetSelectionState()` / `#pk_magnet_route_hint`（约 73960 行） | 磁链预览弹窗按当前选择实时提示「保存方式：秒传（不消耗云下载次数）」或「保存方式：云下载（消耗 1 次云下载次数）」；所选文件均未收录时提示无法秒传 |
 | 10 | 极速模式账号信息显示 | 新增 | `paintAccountProfile()` / `loadAccountProfile()`（约 83980 行）；`#pk-account-chip` | 在顶栏切换主题按钮左侧显示当前登录账号的名字与账号，两行右对齐，支持拖选复制；读取 `user.mypikpak.com/v1/user/me` 的 `name` 与 `email` / `phone_number`，失败时回退 `/drive/v1/about` 的 `sub` |
-| 11 | 左下角每日限额显示 | 新增 | `paintDailyQuotaText()`（约 83970 行）；`#pk-daily-quota-text` | 左下角存储空间面板下方显示每日限额与当日剩余流量（读 `/vip/v1/quantity/list?type=transfer` 的 `download_daily`，仅非会员且 `total_assets > 0` 时显示）；悬停显示已用 / 总量与重置时间 |
+| 11 | 左下角每日限额显示 | 新增 | `paintDailyQuotaText()`（约 83970 行）；`#pk-daily-quota-text` | 左下角存储空间面板下方显示每日限额与当日剩余流量（读 `/vip/v1/quantity/list?type=transfer` 的 `download_daily`，仅非会员且 `total_assets > 0` 时显示）；悬停显示已用 / 总量与重置时间；随 `updateQuotaUI()` 强制刷新 |
 
 与以上功能配套的 i18n 键：`btn_clean_images`、`tip_clean_images`、`msg_clean_images_confirm`、`msg_clean_images_none`、`msg_clean_images_found`、`msg_clean_images_done`。剩余存储空间显示复用现有 `storage_remaining` 键。云下载剩余次数显示新增 `cloud_download_quota_remaining`、`cloud_download_quota_unlimited`、`cloud_download_quota_loading`、`cloud_download_quota_unavailable`、`tip_cloud_download_quota_reset`。磁链保存方式提示新增 `msg_magnet_route_instant`、`msg_magnet_route_cloud`、`msg_magnet_route_no_ready`。账号信息显示新增 `label_account_info`、`account_info_loading`、`account_info_unavailable`。每日限额显示新增 `lbl_daily_quota`。
 
