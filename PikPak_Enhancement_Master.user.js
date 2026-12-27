@@ -283,6 +283,7 @@ entries: [
 { key: 'pk_script_update_cache', type: 'scriptUpdateCache', defaultValue: '', localLimit: { maxSize: 64 * CONFIG_SIZE.KB, ttlMs: 7 * 24 * 60 * 60 * 1000 }, isPrefix: false, lru: false, ttl: true, cloudSync: 'strict-local', mergeStrategy: 'none' },
 { key: 'pk_i18n_manifest', type: 'i18nCache', defaultValue: '', localLimit: { maxSize: 512 * CONFIG_SIZE.KB, ttlMs: 7 * 24 * 60 * 60 * 1000 }, isPrefix: false, lru: false, ttl: true, cloudSync: 'strict-local', mergeStrategy: 'none' },
 { key: 'pk_migration_stub', type: 'string', defaultValue: '', localLimit: { maxLen: CONFIG_SIZE.MB }, isPrefix: false, lru: false, ttl: false, cloudSync: 'strict-local', mergeStrategy: 'none' },
+{ key: 'pk_account_quota_records', type: 'jsonArray', defaultValue: '[]', localLimit: { maxItems: 200, maxFieldLen: 512, maxSize: 128 * CONFIG_SIZE.KB }, isPrefix: false, lru: false, ttl: false, cloudSync: 'strict-local', mergeStrategy: 'none' },
 { key: 'pk_cfg_sync_last_remote_hash', type: 'string', defaultValue: '', localLimit: { maxLen: 128, maxSize: 64 * CONFIG_SIZE.KB }, isPrefix: false, lru: false, ttl: false, cloudSync: 'strict-local', mergeStrategy: 'none' },
 { key: 'pk_cfg_sync_account_id', type: 'string', defaultValue: '', localLimit: { maxLen: 128, maxSize: 64 * CONFIG_SIZE.KB }, isPrefix: false, lru: false, ttl: false, cloudSync: 'strict-local', mergeStrategy: 'none' },
 { key: 'pk_cfg_sync_last_local_hash', type: 'string', defaultValue: '', localLimit: { maxLen: 128, maxSize: 64 * CONFIG_SIZE.KB }, isPrefix: false, lru: false, ttl: false, cloudSync: 'strict-local', mergeStrategy: 'none' },
@@ -4210,6 +4211,7 @@ html.pk-txt-preview-fullscreen-lock, body.pk-txt-preview-fullscreen-lock { overf
 .pk-ov.pk-hide-btn-text .pk-maximized #pk-quota-remaining { font-size: 10px !important; font-weight: 700 !important; transform: scale(0.8) !important; line-height: 1 !important; }
 .pk-ov.pk-hide-btn-text .pk-maximized #pk-daily-quota-text { font-size: 10px !important; font-weight: 700 !important; transform: scale(0.8) !important; line-height: 1 !important; }
 .pk-ov.pk-hide-btn-text .pk-maximized #pk-quota-bar-box { width: 44px !important; height: 4px !important; border-radius: 2px !important; }
+.pk-ov.pk-hide-btn-text .pk-maximized #pk-daily-quota-bar-box { width: 44px !important; height: 4px !important; border-radius: 2px !important; }
 .pk-ov.pk-hide-btn-text .pk-mobile-context-action > span { display:none!important; }
 .pk-ov.pk-hide-btn-text .pk-mobile-context-action { width:40px!important; min-width:40px!important; padding:0!important; gap:0!important; }
 .pk-ov.pk-auto-hide-toolbar-text .pk-tb .pk-txt-long { display:none!important; }
@@ -5106,6 +5108,8 @@ body.pk-body-max .pk-crumb-pop .pk-crumb-name-wrap .pk-tag-default { font-size:1
 #pk-transfer-detail-btn svg { width: 18px !important; height: 18px !important; display: block; }
 #pk-quota-remaining { display: none; font-size: 10px; color: var(--pk-fg); font-weight: 700; opacity: .72; transform: scale(0.8); font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; }
 #pk-daily-quota-text { display: none; font-size: 10px; color: var(--pk-fg); font-weight: 700; opacity: .72; transform: scale(0.8); line-height: 1.2; text-align: center; white-space: pre-line; font-variant-numeric: tabular-nums; }
+#pk-daily-quota-bar-box { display: none; width: 44px; height: 4px; background: var(--pk-bd); border-radius: 2px; overflow: hidden; position: relative; }
+#pk-daily-quota-bar { position: absolute; left: 0; top: 0; height: 100%; width: 0%; background: var(--pk-pri); transition: width 0.5s ease-out; }
 @media (hover:hover) and (pointer:fine){#pk-transfer-detail-btn:hover { color: var(--pk-pri); }}1.04); }
 .pk-maximized #pk-quota-wrap { margin-top: auto !important; width: 100% !important; display: flex !important; flex-direction: column !important; justify-content: flex-end !important; align-items: stretch !important; padding: 0 10px 6px 10px !important; box-sizing: border-box !important; }
 .pk-maximized #pk-quota-head { flex-direction: row !important; justify-content: space-between !important; align-items: flex-end !important; gap: 6px !important; }
@@ -5210,6 +5214,7 @@ body.pk-body-max .pk-crumb-pop .pk-crumb-name-wrap .pk-tag-default { font-size:1
 .pk-share-insight-path { color:var(--pk-fg); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 @media (hover:hover) and (pointer:fine){#pk_cloud_torrent_trigger:hover, #pk_cloud_change_dir:hover { text-decoration: underline; }}
 .pk-maximized #pk-quota-bar-box { width: 100% !important; height: 6px !important; transition: none !important; border-radius: 3px !important; }
+.pk-maximized #pk-daily-quota-bar-box { width: 100% !important; height: 6px !important; transition: none !important; border-radius: 3px !important; }
 .pk-maximized #pk-quota-txt { font-size: 12px !important; transform: none !important; opacity: 1; font-weight: normal !important; white-space: nowrap; }
 .pk-maximized #pk-quota-remaining { font-size: 12px !important; font-weight: normal !important; opacity: 1; transform: none !important; }
 .pk-maximized #pk-daily-quota-text { font-size: 12px !important; font-weight: normal !important; opacity: 1; transform: none !important; text-align: left !important; }
@@ -7010,6 +7015,38 @@ body.pk-body-max .pk-crumb-pop .pk-crumb-name-wrap .pk-tag-default { font-size:1
 .pk-ft { height:44px!important; min-height:44px; }
 .pk-ft .pk-grp > .pk-btn { height:36px!important; }
 }
+
+/* account quota ledger */
+.pk-account-quota-modal > .pk-modal { width:min(720px,calc(100vw - 32px)) !important; max-width:720px !important; max-height:min(86vh,760px) !important; }
+.pk-account-quota-modal .pk-aq-root { display:flex; flex-direction:column; gap:12px; min-height:0; overflow:hidden; }
+.pk-account-quota-modal .pk-aq-title { margin:0; font-size:18px; font-weight:700; color:var(--pk-fg); }
+.pk-account-quota-modal .pk-aq-desc { margin-top:4px; font-size:12px; line-height:1.5; color:var(--pk-fg); opacity:.7; padding-right:28px; }
+.pk-account-quota-modal .pk-aq-summary { font-size:12px; color:var(--pk-fg); opacity:.65; }
+.pk-account-quota-modal .pk-aq-list { display:flex; flex-direction:column; gap:10px; overflow-y:auto; min-height:80px; padding-right:2px; }
+.pk-account-quota-modal .pk-aq-empty { border:1px dashed var(--pk-bd); border-radius:10px; padding:34px 16px; text-align:center; font-size:13px; line-height:1.7; color:var(--pk-fg); opacity:.68; }
+.pk-account-quota-modal .pk-aq-item { border:1px solid var(--pk-bd); border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; background:var(--pk-bg); flex-shrink:0; }
+.pk-account-quota-modal .pk-aq-item.is-today { border-color:color-mix(in srgb, var(--pk-pri) 45%, var(--pk-bd)); }
+.pk-account-quota-modal .pk-aq-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.pk-account-quota-modal .pk-aq-ident { min-width:0; }
+.pk-account-quota-modal .pk-aq-name { font-size:15px; font-weight:700; color:var(--pk-fg); overflow-wrap:anywhere; }
+.pk-account-quota-modal .pk-aq-account { margin-top:2px; font-size:12px; color:var(--pk-fg); opacity:.68; overflow-wrap:anywhere; }
+.pk-account-quota-modal .pk-aq-label { opacity:.65; font-weight:500; }
+.pk-account-quota-modal .pk-aq-badge { flex:0 0 auto; border-radius:999px; padding:2px 8px; font-size:11px; font-weight:600; white-space:nowrap; }
+.pk-account-quota-modal .pk-aq-badge.is-today { background:var(--pk-sel-bg); color:var(--pk-pri); }
+.pk-account-quota-modal .pk-aq-badge.is-stale { background:var(--pk-hl); color:var(--pk-fg); opacity:.7; }
+.pk-account-quota-modal .pk-aq-quota-row { display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.pk-account-quota-modal .pk-aq-remaining { font-size:18px; font-weight:700; color:var(--pk-pri); }
+.pk-account-quota-modal .pk-aq-used { font-size:12px; color:var(--pk-fg); opacity:.7; }
+.pk-account-quota-modal .pk-aq-bar { width:100%; height:6px; background:var(--pk-hl); border-radius:999px; overflow:hidden; position:relative; }
+.pk-account-quota-modal .pk-aq-bar > i { display:block; height:100%; border-radius:999px; transition:width .3s; }
+.pk-account-quota-modal .pk-aq-noquota { font-size:13px; color:var(--pk-fg); opacity:.68; }
+.pk-account-quota-modal .pk-aq-foot { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:2px; }
+.pk-account-quota-modal .pk-aq-time { font-size:11px; color:var(--pk-fg); opacity:.55; }
+.pk-account-quota-modal .pk-aq-del { height:26px !important; padding:0 10px !important; font-size:12px !important; border:1px solid var(--pk-bd) !important; border-radius:6px !important; }
+.pk-account-quota-modal .pk-aq-footer { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.pk-account-quota-modal .pk-aq-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.pk-account-quota-modal .pk-aq-note { font-size:11px; color:var(--pk-fg); opacity:.55; }
+@media (max-width:680px){ .pk-account-quota-modal > .pk-modal { width:calc(100vw - 16px) !important; max-width:none !important; max-height:calc(100dvh - 16px) !important; } .pk-account-quota-modal .pk-aq-remaining { font-size:16px; } }
 `;
 
 ;
@@ -9190,7 +9227,32 @@ zh: {
   "folder_merge_conflicts": "冲突",
   "folder_merge_remain_here": "项会留在原处",
   "folder_merge_closing_keeps_running": "关闭进度窗口不会停止任务",
-  "lbl_done_check": "✔ 完成"
+  "lbl_done_check": "✔ 完成",
+"btn_account_quota_ledger": "账号额度记录",
+"tip_account_quota_ledger": "查看各账号每日下载额度记录",
+"title_account_quota_ledger": "账号额度记录",
+"desc_account_quota_ledger": "本地记录各账号最近一次的每日下载额度，不保存登录凭据。每日 00:00（UTC+8）重置。",
+"account_quota_ledger_empty": "暂无账号额度记录。登录账号并读取额度后会自动记录；退出 PikPak 前也会保存最后一份。",
+"account_quota_ledger_count": "已记录 {n} 个账号",
+"lbl_account_quota_nickname": "昵称",
+"lbl_account_quota_account": "账号",
+"lbl_account_quota_remaining": "今日剩余",
+"account_quota_ledger_today": "今日",
+"account_quota_ledger_stale": "已过每日重置",
+"account_quota_ledger_vip": "会员 · 每日限额不适用",
+"account_quota_ledger_no_quota": "暂无每日限额数据",
+"account_quota_ledger_recorded_at": "记录于 {t}",
+"account_quota_ledger_delete": "删除",
+"account_quota_ledger_delete_confirm": "删除该账号的本地额度记录？",
+"account_quota_ledger_clear": "清空记录",
+"account_quota_ledger_clear_confirm": "清空所有账号的本地额度记录？",
+"account_quota_ledger_cleared": "已清空账号额度记录",
+"account_quota_ledger_deleted": "已删除账号额度记录",
+"account_quota_ledger_record_now": "记录当前账号",
+"account_quota_ledger_recorded_now": "已记录当前账号额度",
+"account_quota_ledger_record_unavailable": "暂时没有可记录的额度数据",
+"account_quota_ledger_local_only": "仅保存在本机 · 不保存登录凭据",
+"account_quota_ledger_unnamed": "未命名账号"
 }
 };
 
@@ -15893,6 +15955,7 @@ el.innerHTML = `
 </div>
 <div id="pk-quota-remaining"></div>
 <div id="pk-daily-quota-text"></div>
+<div id="pk-daily-quota-bar-box"><div id="pk-daily-quota-bar"></div></div>
 </div>
 </div>
 
@@ -78276,6 +78339,7 @@ if (document.querySelector('.pk-ov')?.classList.contains('pk-dark')) pop.classLi
 
 pop.innerHTML = `
 <div class="pk-dropdown-item" id="pk-set-menu-settings" style="padding:10px 16px;">${CONF.icons.settings} <span>${L.btn_settings}</span></div>
+<div class="pk-dropdown-item" id="pk-set-menu-account-quota" style="padding:10px 16px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg><span>${L.btn_account_quota_ledger}</span></div>
 <div style="height:1px; background:var(--pk-bd); margin:4px 0;"></div>
 <div class="pk-dropdown-item" id="pk-set-menu-logout" style="padding:10px 16px; color:#d93025;">${CONF.icons.logout} <span>${L.btn_logout}</span></div>
 `;
@@ -78341,10 +78405,17 @@ cleanup();
 openSettingsModal();
 };
 
+pop.querySelector('#pk-set-menu-account-quota').onclick = (ev) => {
+ev.stopPropagation();
+cleanup();
+openAccountQuotaLedger();
+};
+
 pop.querySelector('#pk-set-menu-logout').onclick = async (ev) => {
 ev.stopPropagation();
 cleanup();
 if (await showConfirm(L.msg_logout_confirm)) {
+try { recordAccountQuotaSnapshot(); } catch (e) {}
 const keysToRemove = [];
 for (let i = 0; i < localStorage.length; i++) {
 const k = localStorage.key(i);
@@ -83773,6 +83844,7 @@ if (!base) throw new Error('base missing');
 transferQuotaCacheBase = base;
 transferQuotaCacheAt = Date.now();
 paintDailyQuotaText(base);
+try { recordAccountQuotaSnapshot(base); } catch (e) {}
 return base;
 };
 
@@ -83977,6 +84049,8 @@ return formatI18nCount(L.cloud_download_quota_remaining, { n: cq.remaining, u: c
 
 const paintDailyQuotaText = (base = transferQuotaCacheBase) => {
 const node = el.querySelector('#pk-daily-quota-text');
+const barBox = el.querySelector('#pk-daily-quota-bar-box');
+const bar = el.querySelector('#pk-daily-quota-bar');
 if (!node) return;
 const isTransferQuotaNonVip = base && (base.sub_status === false || String(base.vip_status || '').toLowerCase() !== 'valid');
 const quota = base && base.download_daily;
@@ -83985,14 +84059,199 @@ if (!isTransferQuotaNonVip || !(total > 0)) {
 node.style.display = 'none';
 node.textContent = '';
 node.removeAttribute('data-pk-tip');
+if (barBox) barBox.style.display = 'none';
+if (bar) bar.style.width = '0%';
 return;
 }
 const used = Number((quota && (quota.assets || quota.size)) || 0);
+const pct = Math.max(0, Math.min(100, (used / total) * 100));
 const remainingText = L.storage_remaining.replace('{n}', fmtTransferQuotaSize(Math.max(0, total - used)));
 node.textContent = `${L.lbl_daily_quota}\n${remainingText}`;
 node.style.display = 'block';
 node.setAttribute('data-pk-tip', `${L.transfer_quota_daily_non_vip}\n${L.transfer_quota_used_total.replace('{u}', fmtTransferQuotaSize(used)).replace('{t}', fmtTransferQuotaSize(total))}\n${L.tip_cloud_download_quota_reset}`);
+if (barBox) barBox.style.display = 'block';
+if (bar) {
+bar.style.width = `${pct.toFixed(1)}%`;
+bar.style.background = getUsageBarColor(pct);
+}
 };
+
+const ACCOUNT_QUOTA_LEDGER_KEY = 'pk_account_quota_records';
+const ACCOUNT_QUOTA_LEDGER_MAX = 200;
+
+const getAccountQuotaDayKey = (ts = Date.now()) => {
+const d = new Date(Number(ts || 0) + 8 * 60 * 60 * 1000);
+if (!Number.isFinite(d.getTime())) return '';
+return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+};
+
+const readAccountQuotaLedger = () => {
+try {
+const parsed = JSON.parse(gmGet(ACCOUNT_QUOTA_LEDGER_KEY, '[]') || '[]');
+return (Array.isArray(parsed) ? parsed : []).filter(item => item && typeof item === 'object' && String(item.sub || '').trim()).map(item => ({
+sub: String(item.sub).trim(),
+name: String(item.name || ''),
+account: String(item.account || ''),
+nonVip: item.nonVip !== false,
+total: Math.max(0, Number(item.total) || 0),
+used: Math.max(0, Number(item.used) || 0),
+recordedAt: Number(item.recordedAt) || 0
+}));
+} catch (e) { return []; }
+};
+
+const writeAccountQuotaLedger = (list) => {
+try {
+const clean = (Array.isArray(list) ? list : []).filter(item => item && typeof item === 'object' && String(item.sub || '').trim()).map(item => ({
+sub: String(item.sub).trim(),
+name: String(item.name || '').slice(0, 128),
+account: String(item.account || '').slice(0, 256),
+nonVip: item.nonVip !== false,
+total: Math.max(0, Number(item.total) || 0),
+used: Math.max(0, Number(item.used) || 0),
+recordedAt: Number(item.recordedAt) || 0
+}));
+clean.sort((a, b) => b.recordedAt - a.recordedAt);
+gmSet(ACCOUNT_QUOTA_LEDGER_KEY, JSON.stringify(clean.slice(0, ACCOUNT_QUOTA_LEDGER_MAX)));
+return true;
+} catch (e) { return false; }
+};
+
+const recordAccountQuotaSnapshot = (base = transferQuotaCacheBase) => {
+try {
+if (!base) return false;
+const sub = String(pkAccountSub || '').trim();
+if (!sub) return false;
+const quota = base.download_daily;
+const total = Math.max(0, Number((quota && quota.total_assets) || 0));
+const used = Math.max(0, Math.min(total, Number((quota && (quota.assets || quota.size)) || 0)));
+const isNonVip = !!(base.sub_status === false || String(base.vip_status || '').toLowerCase() !== 'valid');
+const profile = pkAccountProfile && typeof pkAccountProfile === 'object' ? pkAccountProfile : null;
+const list = readAccountQuotaLedger();
+const idx = list.findIndex(item => item.sub === sub);
+const old = idx >= 0 ? list[idx] : null;
+const rec = {
+sub,
+name: String((profile && profile.name) || (old && old.name) || '').trim().slice(0, 128),
+account: String((profile && profile.account) || (old && old.account) || '').trim().slice(0, 256),
+nonVip: isNonVip,
+total: isNonVip ? total : 0,
+used: isNonVip ? used : 0,
+recordedAt: Date.now()
+};
+if (idx >= 0) list[idx] = rec; else list.push(rec);
+writeAccountQuotaLedger(list);
+refreshAccountQuotaLedgerModal();
+return true;
+} catch (e) { return false; }
+};
+
+function buildAccountQuotaLedgerItemHtml(rec, todayKey) {
+const total = Math.max(0, Number(rec.total) || 0);
+const used = Math.max(0, Math.min(total, Number(rec.used) || 0));
+const pct = total > 0 ? Math.max(0, Math.min(100, (used / total) * 100)) : 0;
+const remaining = Math.max(0, total - used);
+const isToday = getAccountQuotaDayKey(rec.recordedAt) === todayKey;
+const name = String(rec.name || '').trim() || L.account_quota_ledger_unnamed;
+const account = String(rec.account || '').trim() || '-';
+let quotaHtml = '';
+if (rec.nonVip === false) {
+quotaHtml = `<div class="pk-aq-noquota">${esc(L.account_quota_ledger_vip)}</div>`;
+} else if (total > 0) {
+quotaHtml = `<div class="pk-aq-quota-row"><span class="pk-aq-remaining">${esc(L.lbl_account_quota_remaining)} ${esc(fmtTransferQuotaSize(remaining))}</span><span class="pk-aq-used">${esc(L.transfer_quota_used_total.replace('{u}', fmtTransferQuotaSize(used)).replace('{t}', fmtTransferQuotaSize(total)))} · ${pct.toFixed(1)}%</span></div><div class="pk-aq-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct.toFixed(1)}"><i style="width:${pct.toFixed(1)}%;background:${getUsageBarColor(pct)};"></i></div>`;
+} else {
+quotaHtml = `<div class="pk-aq-noquota">${esc(L.account_quota_ledger_no_quota)}</div>`;
+}
+return `<div class="pk-aq-item${isToday ? ' is-today' : ''}"><div class="pk-aq-top"><div class="pk-aq-ident"><div class="pk-aq-name"><span class="pk-aq-label">${esc(L.lbl_account_quota_nickname)}:</span> ${esc(name)}</div><div class="pk-aq-account"><span class="pk-aq-label">${esc(L.lbl_account_quota_account)}:</span> ${esc(account)}</div></div><span class="pk-aq-badge ${isToday ? 'is-today' : 'is-stale'}">${esc(isToday ? L.account_quota_ledger_today : L.account_quota_ledger_stale)}</span></div>${quotaHtml}<div class="pk-aq-foot"><span class="pk-aq-time">${esc(L.account_quota_ledger_recorded_at.replace('{t}', fmtDate(rec.recordedAt)))}</span><button type="button" class="pk-btn pk-aq-del" data-pk-aq-act="delete" data-pk-aq-sub="${esc(rec.sub)}">${esc(L.account_quota_ledger_delete)}</button></div></div>`;
+}
+
+function renderAccountQuotaLedgerModal(modal) {
+const root = modal || document.querySelector('.pk-account-quota-modal');
+if (!root) return;
+const listEl = root.querySelector('#pk-aq-list');
+if (!listEl) return;
+const summary = root.querySelector('#pk-aq-summary');
+const todayKey = getAccountQuotaDayKey(Date.now());
+const list = readAccountQuotaLedger().sort((a, b) => {
+const at = getAccountQuotaDayKey(a.recordedAt) === todayKey ? 0 : 1;
+const bt = getAccountQuotaDayKey(b.recordedAt) === todayKey ? 0 : 1;
+if (at !== bt) return at - bt;
+const ar = Math.max(0, a.total - a.used);
+const br = Math.max(0, b.total - b.used);
+if (ar !== br) return ar - br;
+return b.recordedAt - a.recordedAt;
+});
+if (summary) summary.textContent = list.length ? L.account_quota_ledger_count.replace('{n}', String(list.length)) : '';
+listEl.innerHTML = list.length ? list.map(rec => buildAccountQuotaLedgerItemHtml(rec, todayKey)).join('') : `<div class="pk-aq-empty">${esc(L.account_quota_ledger_empty)}</div>`;
+const clearBtn = root.querySelector('#pk-aq-clear');
+if (clearBtn) clearBtn.disabled = !list.length;
+}
+
+function refreshAccountQuotaLedgerModal() {
+const modal = document.querySelector('.pk-account-quota-modal');
+if (modal) renderAccountQuotaLedgerModal(modal);
+}
+
+function openAccountQuotaLedger() {
+const existing = document.querySelector('.pk-account-quota-modal');
+if (existing) return existing;
+const modal = showModal(`
+<div class="pk-aq-root">
+<h3 class="pk-aq-title">${L.title_account_quota_ledger}</h3>
+<div class="pk-aq-desc">${L.desc_account_quota_ledger}</div>
+<div class="pk-aq-summary" id="pk-aq-summary"></div>
+<div class="pk-aq-list" id="pk-aq-list"></div>
+<div class="pk-aq-footer">
+<span class="pk-aq-note">${L.account_quota_ledger_local_only}</span>
+<div class="pk-aq-actions">
+<button type="button" class="pk-btn pk-btn-ghost" id="pk-aq-record-now">${L.account_quota_ledger_record_now}</button>
+<button type="button" class="pk-btn pk-btn-ghost" id="pk-aq-clear">${L.account_quota_ledger_clear}</button>
+</div>
+</div>
+</div>`, { className: 'pk-account-quota-modal' });
+
+modal.querySelector('#pk-aq-record-now').onclick = () => {
+const ok = recordAccountQuotaSnapshot();
+showToast(ok ? L.account_quota_ledger_recorded_now : L.account_quota_ledger_record_unavailable, ok ? 'success' : 'error');
+if (ok) renderAccountQuotaLedgerModal(modal);
+};
+modal.querySelector('#pk-aq-clear').onclick = async () => {
+if (!readAccountQuotaLedger().length) return;
+if (!await showConfirm(L.account_quota_ledger_clear_confirm)) return;
+writeAccountQuotaLedger([]);
+showToast(L.account_quota_ledger_cleared);
+renderAccountQuotaLedgerModal(modal);
+};
+modal.querySelector('#pk-aq-list').addEventListener('click', async (ev) => {
+const btn = ev.target && ev.target.closest ? ev.target.closest('[data-pk-aq-act="delete"]') : null;
+if (!btn) return;
+const sub = btn.getAttribute('data-pk-aq-sub') || '';
+if (!sub) return;
+if (!await showConfirm(L.account_quota_ledger_delete_confirm)) return;
+writeAccountQuotaLedger(readAccountQuotaLedger().filter(item => item.sub !== sub));
+showToast(L.account_quota_ledger_deleted);
+renderAccountQuotaLedgerModal(modal);
+});
+renderAccountQuotaLedgerModal(modal);
+return modal;
+}
+
+const pkAccountChipTrigger = el.querySelector('#pk-account-chip');
+if (pkAccountChipTrigger) {
+pkAccountChipTrigger.tabIndex = 0;
+pkAccountChipTrigger.style.cursor = 'pointer';
+pkAccountChipTrigger.setAttribute('title', L.tip_account_quota_ledger);
+pkAccountChipTrigger.addEventListener('click', () => {
+const sel = window.getSelection ? window.getSelection() : null;
+if (sel && sel.rangeCount && !sel.isCollapsed) {
+try { if (pkAccountChipTrigger.contains(sel.getRangeAt(0).commonAncestorContainer)) return; } catch (e) {}
+}
+openAccountQuotaLedger();
+});
+pkAccountChipTrigger.addEventListener('keydown', (ev) => {
+if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openAccountQuotaLedger(); }
+});
+}
 
 const paintCloudDownloadQuotaText = () => {
 document.querySelectorAll('#pk_cloud_quota_text').forEach(node => {
@@ -84003,6 +84262,7 @@ node.style.color = (cq && !cq.unlimited && cq.remaining <= 0) ? '#d93025' : '';
 });
 };
 
+let pkAccountSub = '';
 let pkAccountProfile = null;
 let pkAccountProfileLoading = false;
 
@@ -84021,7 +84281,7 @@ const profileAccount = String(pkAccountProfile.account || '');
 if (nameEl) nameEl.textContent = profileName;
 if (accountEl) accountEl.textContent = profileAccount;
 box.style.display = (profileName || profileAccount) ? 'flex' : 'none';
-box.setAttribute('title', [profileName, profileAccount].filter(Boolean).join('\n'));
+box.setAttribute('title', [profileName, profileAccount, L.tip_account_quota_ledger].filter(Boolean).join('\n'));
 };
 
 const loadAccountProfile = async (headers, fallbackSub = '') => {
@@ -84052,6 +84312,7 @@ pkAccountProfile = { name: domName, account: String(fallbackSub).trim() };
 paintAccountProfile();
 } finally {
 pkAccountProfileLoading = false;
+try { recordAccountQuotaSnapshot(); } catch (e) {}
 }
 };
 
@@ -84091,7 +84352,9 @@ unlimited: cqUnlimited
 }
 S.cloudDownloadQuota = cloudDownloadQuota;
 S.cloudDownloadQuotaLoaded = true;
-loadAccountProfile(headers, String((data && data.sub) || '').trim());
+const aboutSub = String((data && data.sub) || '').trim();
+if (aboutSub) pkAccountSub = aboutSub;
+loadAccountProfile(headers, aboutSub);
 
 const fQ = (v, d) => {
 let n = v, i = 0, units = ['B','KB','MB','GB','TB'];
