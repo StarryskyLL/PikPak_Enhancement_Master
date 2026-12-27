@@ -3914,7 +3914,7 @@ const CSS = `
 .pk-magnet-file-search:focus { border-color:var(--pk-pri); }
 .pk-magnet-file-toggle { height:34px; border:1px solid var(--pk-bd); border-radius:6px; padding:0 11px; background:var(--pk-bg); color:var(--pk-fg); font:inherit; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
 .pk-magnet-file-status { min-height:20px; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:var(--pk-muted); }
-.pk-magnet-route-hint { display:flex; align-items:center; gap:6px; width:100%; min-height:30px; padding:6px 10px; border:1px solid var(--pk-bd); border-radius:8px; background:var(--pk-hl); color:var(--pk-muted); font-size:12px; line-height:1.45; box-sizing:border-box; }
+.pk-magnet-route-hint { display:flex; align-items:center; gap:6px; flex:0 0 auto; width:100%; height:52px; min-height:52px; max-height:52px; padding:6px 10px; border:1px solid var(--pk-bd); border-radius:8px; background:var(--pk-hl); color:var(--pk-muted); font-size:12px; line-height:1.45; box-sizing:border-box; overflow:hidden; }
 .pk-magnet-route-hint[hidden] { display:none!important; }
 .pk-magnet-route-hint.is-instant { border-color:rgba(0,103,192,.24); background:rgba(0,103,192,.08); color:var(--pk-pri); font-weight:700; }
 .pk-magnet-route-hint.is-cloud { border-color:rgba(198,40,40,.24); background:rgba(198,40,40,.08); color:#c62828; font-weight:700; }
@@ -73900,7 +73900,9 @@ if (continueBtn && skipRecordedResources) continueBtn.disabled = true;
 
 const setMagnetRouteHint = (kind, text) => {
 if (!routeHint) return;
-routeHint.hidden = !text;
+routeHint.hidden = false;
+routeHint.style.visibility = text ? 'visible' : 'hidden';
+routeHint.setAttribute('aria-hidden', text ? 'false' : 'true');
 routeHint.className = `pk-magnet-route-hint${text && kind ? ` is-${kind}` : ''}`;
 routeHint.textContent = text || '';
 };
