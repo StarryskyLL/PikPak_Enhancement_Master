@@ -8,7 +8,7 @@
 // @name:id            PikPak Enhancement Master
 // @name:ms            PikPak Enhancement Master
 // @namespace          https://github.com/digbug82/
-// @version            5.4.1.1
+// @version            5.4.1.3
 // @author             digbug82
 // @author             StarryskyLL
 // @license            AGPL-3.0-or-later
@@ -83813,7 +83813,18 @@ const isRecovering = () => typeof window.pkIsAuthRecoveryActive === 'function' &
 const isOfficialReady = () => typeof window.pkIsOfficialAuthReady !== 'function' || window.pkIsOfficialAuthReady();
 const hasAuthorization = () => !!(headers && headers.Authorization && headers.Authorization.length > 10);
 
-if ((!hasAuthorization() || isRecovering() || !isOfficialReady()) && waitForReady) {
+const hasAnyCredential = () => {
+if (hasAuthorization()) return true;
+try {
+for (let i = 0; i < localStorage.length; i++) {
+const k = localStorage.key(i);
+if (k && k.startsWith('credentials')) return true;
+}
+} catch (e) {}
+return false;
+};
+
+if ((!hasAuthorization() || isRecovering() || !isOfficialReady()) && waitForReady && hasAnyCredential()) {
     const ready = await waitForAuth(5000);
     if (ready) headers = getHeaders();
 }
@@ -84079,6 +84090,30 @@ bar.style.background = getUsageBarColor(pct);
 const ACCOUNT_QUOTA_LEDGER_KEY = 'pk_account_quota_records';
 const ACCOUNT_QUOTA_LEDGER_MAX = 200;
 
+const getAccountSubFromCredentials = () => {
+try {
+if (typeof getCurrentDriveAccountId === 'function') {
+const id = String(getCurrentDriveAccountId() || '').trim();
+if (id) return id;
+}
+} catch (e) {}
+try {
+let anySub = '';
+for (let i = 0; i < localStorage.length; i++) {
+const key = localStorage.key(i);
+if (!key || !key.startsWith('credentials')) continue;
+const value = JSON.parse(localStorage.getItem(key) || '{}');
+if (!value || !value.sub) continue;
+const sub = String(value.sub).trim();
+if (!sub) continue;
+if (value.access_token) return sub;
+if (!anySub) anySub = sub;
+}
+if (anySub) return anySub;
+} catch (e) {}
+return '';
+};
+
 const getAccountQuotaDayKey = (ts = Date.now()) => {
 const d = new Date(Number(ts || 0) + 8 * 60 * 60 * 1000);
 if (!Number.isFinite(d.getTime())) return '';
@@ -84120,8 +84155,9 @@ return true;
 const recordAccountQuotaSnapshot = (base = transferQuotaCacheBase) => {
 try {
 if (!base) return false;
-const sub = String(pkAccountSub || '').trim();
+const sub = String(pkAccountSub || getAccountSubFromCredentials() || '').trim();
 if (!sub) return false;
+if (!pkAccountSub) pkAccountSub = sub;
 const quota = base.download_daily;
 const total = Math.max(0, Number((quota && quota.total_assets) || 0));
 const used = Math.max(0, Math.min(total, Number((quota && (quota.assets || quota.size)) || 0)));
@@ -84148,10 +84184,10 @@ return true;
 
 function buildAccountQuotaLedgerItemHtml(rec, todayKey) {
 const total = Math.max(0, Number(rec.total) || 0);
-const used = Math.max(0, Math.min(total, Number(rec.used) || 0));
-const pct = total > 0 ? Math.max(0, Math.min(100, (used / total) * 100)) : 0;
-const remaining = Math.max(0, total - used);
 const isToday = getAccountQuotaDayKey(rec.recordedAt) === todayKey;
+const used = isToday ? Math.max(0, Math.min(total, Number(rec.used) || 0)) : 0;
+const pct = (isToday && total > 0) ? Math.max(0, Math.min(100, (used / total) * 100)) : 0;
+const remaining = Math.max(0, total - used);
 const name = String(rec.name || '').trim() || L.account_quota_ledger_unnamed;
 const account = String(rec.account || '').trim() || '-';
 let quotaHtml = '';
@@ -84176,8 +84212,8 @@ const list = readAccountQuotaLedger().sort((a, b) => {
 const at = getAccountQuotaDayKey(a.recordedAt) === todayKey ? 0 : 1;
 const bt = getAccountQuotaDayKey(b.recordedAt) === todayKey ? 0 : 1;
 if (at !== bt) return at - bt;
-const ar = Math.max(0, a.total - a.used);
-const br = Math.max(0, b.total - b.used);
+const ar = at === 0 ? Math.max(0, a.total - a.used) : Math.max(0, a.total);
+const br = bt === 0 ? Math.max(0, b.total - b.used) : Math.max(0, b.total);
 if (ar !== br) return ar - br;
 return b.recordedAt - a.recordedAt;
 });
@@ -84210,8 +84246,14 @@ const modal = showModal(`
 </div>
 </div>`, { className: 'pk-account-quota-modal' });
 
-modal.querySelector('#pk-aq-record-now').onclick = () => {
-const ok = recordAccountQuotaSnapshot();
+modal.querySelector('#pk-aq-record-now').onclick = async () => {
+let ok = false;
+try {
+if (!transferQuotaCacheBase) {
+try { await fetchTransferQuotaBase(true); } catch (e) {}
+}
+ok = recordAccountQuotaSnapshot();
+} catch (e) { ok = false; }
 showToast(ok ? L.account_quota_ledger_recorded_now : L.account_quota_ledger_record_unavailable, ok ? 'success' : 'error');
 if (ok) renderAccountQuotaLedgerModal(modal);
 };
@@ -84265,6 +84307,7 @@ node.style.color = (cq && !cq.unlimited && cq.remaining <= 0) ? '#d93025' : '';
 let pkAccountSub = '';
 let pkAccountProfile = null;
 let pkAccountProfileLoading = false;
+let pkAccountProfileRequestId = 0;
 
 const paintAccountProfile = () => {
 const box = el.querySelector('#pk-account-chip');
@@ -84285,33 +84328,42 @@ box.setAttribute('title', [profileName, profileAccount, L.tip_account_quota_ledg
 };
 
 const loadAccountProfile = async (headers, fallbackSub = '') => {
-if (pkAccountProfile || pkAccountProfileLoading) return;
+const requestSub = String(fallbackSub || pkAccountSub || getAccountSubFromCredentials() || '').trim();
+if (pkAccountProfile && (!requestSub || pkAccountProfile.sub === requestSub)) return;
+if (pkAccountProfileLoading) return;
 if (!headers || !headers.Authorization) return;
+const requestId = ++pkAccountProfileRequestId;
 pkAccountProfileLoading = true;
 try {
 const res = await fetch(`https://user.mypikpak.com/v1/user/me?_t=${Date.now()}`, { headers, cache: 'no-store' });
 if (!res.ok) throw new Error(`HTTP ${res.status}`);
 const raw = await res.json();
+if (requestId !== pkAccountProfileRequestId) return;
 const data = raw && raw.data && typeof raw.data === 'object' ? raw.data : (raw || {});
 const textOf = v => String(v == null ? '' : v).trim();
+const profileSub = textOf(data.sub || data.user_id || data.uid || '');
+if (profileSub && !pkAccountSub) pkAccountSub = profileSub;
 let name = textOf(data.name || data.username || data.nickname || data.display_name);
 if (!name) {
 const domEl = document.querySelector('.name.ellipsis');
 name = domEl ? textOf(domEl.title || domEl.textContent) : '';
 }
 let account = textOf(data.email || data.phone_number || data.phone || '');
-if (!account) account = textOf(fallbackSub || data.sub || data.user_id || '');
-if (name || account) pkAccountProfile = { name, account };
+if (!account) account = textOf(fallbackSub || profileSub || pkAccountSub || getAccountSubFromCredentials() || '');
+const resolvedSub = profileSub || textOf(fallbackSub || pkAccountSub || getAccountSubFromCredentials() || '');
+if (name || account) pkAccountProfile = { name, account, sub: resolvedSub };
 paintAccountProfile();
 } catch (e) {
-if (fallbackSub) {
+if (requestId !== pkAccountProfileRequestId) return;
+const fbSub = String(fallbackSub || pkAccountSub || getAccountSubFromCredentials() || '').trim();
+if (fbSub) {
 const domEl = document.querySelector('.name.ellipsis');
 const domName = domEl ? String(domEl.title || domEl.textContent || '').trim() : '';
-pkAccountProfile = { name: domName, account: String(fallbackSub).trim() };
+pkAccountProfile = { name: domName, account: fbSub, sub: fbSub };
 }
 paintAccountProfile();
 } finally {
-pkAccountProfileLoading = false;
+if (requestId === pkAccountProfileRequestId) pkAccountProfileLoading = false;
 try { recordAccountQuotaSnapshot(); } catch (e) {}
 }
 };
@@ -84352,8 +84404,15 @@ unlimited: cqUnlimited
 }
 S.cloudDownloadQuota = cloudDownloadQuota;
 S.cloudDownloadQuotaLoaded = true;
-const aboutSub = String((data && data.sub) || '').trim();
-if (aboutSub) pkAccountSub = aboutSub;
+const aboutSub = String((data && data.sub) || '').trim() || getAccountSubFromCredentials();
+if (aboutSub) {
+if (pkAccountSub && pkAccountSub !== aboutSub) {
+pkAccountProfile = null;
+pkAccountProfileLoading = false;
+pkAccountProfileRequestId += 1;
+}
+pkAccountSub = aboutSub;
+}
 loadAccountProfile(headers, aboutSub);
 
 const fQ = (v, d) => {
@@ -84412,7 +84471,7 @@ showTransferQuotaDetail();
 };
 }
 
-updateQuotaUI();
+const initialQuotaPromise = updateQuotaUI();
 const quotaTimer = setInterval(updateQuotaUI, 300000);
 
 const originalClose = UI.btnClose.onclick;
@@ -84430,6 +84489,7 @@ window.pkGlobalIndex &&
 window.pkGlobalIndex.isCompleteFolder(initialFolderId)
 );
 await load(false, !canReuseIndexedInitialFolder);
+initialQuotaPromise.then(ok => { if (!ok) updateQuotaUI(); }).catch(() => {});
 
 if (globalSavedState && globalSavedState.scrollTop !== undefined) {
 setTimeout(() => {
